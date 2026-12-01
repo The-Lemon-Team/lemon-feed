@@ -1,66 +1,93 @@
-# Lenta Feed App (`@lenta/feed-app`)
+# Lemon Feed (`lemon-feed`)
 
-Автономное, мобильно-ориентированное веб-приложение умной новостной ленты для проекта **Lemon Calendarium / Lenta**.
+A feed-oriented web application built for displaying, organizing, and interacting with data in a structured **feed format**.
 
----
-
-## Возможности
-
-- **Полная автономность**: Приложение выделено в отдельный модуль и может работать как внутри монорепозитория, так и быть экспортировано в отдельный Git-репозиторий.
-- **Mobile-First UX в стиле Telegram Desktop / iOS / macOS**:
-  - Плавающая верхняя софт-панель (`FeedTopBar`) с переключателем тем (Светлая / Тёмная).
-  - Горизонтальные свайп-табы категорий (`FeedTabsBar`) с защитой от сдвигов геометрии при клике (0px layout shift).
-  - Компактные сенсорные карточки постов (`FeedPostCard`) с нативным Web Share, тегами и рейтингом резонанса.
-  - Нижняя навигационная панель для смартфонов (`FeedBottomNav`) с поддержкой безопасных зон (`safe-area-inset`).
-  - Быстрый просмотр полной статьи в модальном окне (`FeedDetailModal`).
-- **Архитектура адаптеров (Feed Adapters)**:
-  - `✨ Spark` — ленты AI, нейросетей, IT-сообщества Хабр и динамических папок Obsidian/GDrive.
-  - `🏛️ Classic` — государственные, религиозные и мировые памятные даты календаря.
-  - `✈️ Telegram live` — живая интеграция с внешними тематическими папками из `telegram-web-reader`.
+**Lemon Feed** works closely with **[Lemon Seasons](https://github.com/The-Lemon-Team/lemon-seasons)** to provide a fast, dedicated feed interface for working with **notes**, configuring **environments**, creating **streams**, and attaching **feeds**.
 
 ---
 
-## Быстрый запуск
+## Key Capabilities
 
-### 1. В составе монорепозитория
+- **Feed-First Data Presentation**: Designed around continuous, scannable feed streams (`FeedStreamView`, `FeedPostCard`, `FeedDetailModal`) with a desktop context rail (`FeedDesktopRail`), horizon/period filters, search, and category tabs.
+- **Tight Integration with Lemon Seasons**:
+  - **Notes Management**: Create, edit, delete, pin, and organize notes with Markdown rendering, media playback, AI cover/description assistants, presets, and YouTube import.
+  - **Environment & Mode Configuration**: Switch seamlessly between runtime modes (`dev`, `staging`, `public`), isolated environments (`notes` and `watchers`), privacy contours, workspaces, and light/dark themes.
+  - **Streams & Hierarchy**: Create and browse structured streams, filter by horizons/periods, and switch stream sources.
+  - **Feed Attachment & Adapters**: Attach and manage feeds via pluggable adapters (`spark`, `classic`, `seasons`, `telegram`, `dev`, `entertainment`, `holidays`, `privateFeeds`, `allStreams`, and custom configured source tabs).
+- **Moderation & Live Streams**:
+  - **Feed-Bus (`FeedBusView`)**: Dedicated moderation profile with SSE live updates, editing, rejection, and batch actions.
+  - **Watchers (`FeedWatchersView`)**: Lightweight SSE pre-moderation feed environment.
+- **Standalone or Embedded**: Runs as an independent repository (`lemon-feed`) with its own Vite/Docker/Nginx setup, or integrated inside the `lemon-seasons` workspace (including host `postMessage` auth/mode sync and Tauri desktop support).
+
+---
+
+## Getting Started
+
+### Standalone (`lemon-feed`)
 
 ```bash
-# Запуск dev-сервера ленты на порту 5175
+# Install dependencies
+pnpm install
+
+# Start standard dev server (port 5180)
+pnpm dev
+
+# Start in public or watchers mode
+pnpm dev:public    # port 5181
+pnpm dev:watchers  # port 5182
+```
+
+### Inside the `lemon-seasons` Workspace
+
+```bash
+# Start dev server (port 5180)
 pnpm --filter @lenta/feed-app run dev
 
-# Проверка типов
+# Type check
 pnpm --filter @lenta/feed-app run lint
 
-# Сборка продакшн-бандла
+# Run unit/component tests
+pnpm --filter @lenta/feed-app run test
+
+# Production builds
 pnpm --filter @lenta/feed-app run build
+pnpm --filter @lenta/feed-app run build:public
+pnpm --filter @lenta/feed-app run build:watchers
 ```
 
-Приложение доступно по адресу: **http://localhost:5175/**
+### Available Scripts
 
-### 2. Экспорт в отдельный Git-репозиторий
-
-Чтобы вынести проект в полностью независимый репозиторий:
-
-```bash
-# Использование git subtree:
-git subtree push --prefix=apps/feed-app origin feed-standalone-branch
-
-# Либо копирование директории apps/feed-app и установка зависимостей:
-cd apps/feed-app
-pnpm install
-pnpm dev
-```
+| Script | Description |
+| :--- | :--- |
+| `dev` | Starts Vite dev server on port `5180` |
+| `dev:public` | Starts Vite dev server in `public` mode on port `5181` |
+| `dev:watchers` | Starts Vite dev server in `watchers` mode on port `5182` |
+| `build` | Runs TypeScript build (`tsc -b`) and bundles to `dist/` |
+| `build:public` | Builds `public` mode bundle to `dist-public/` |
+| `build:watchers` | Builds `watchers` mode bundle to `dist-watchers/` |
+| `preview` | Serves `dist/` locally on port `5175` |
+| `lint` | Runs `tsc --noEmit` type checking |
+| `test` | Runs the Vitest test suite (`vitest run`) |
 
 ---
 
-## Архитектура файлов (строго до 300 строк по AGENTS.md)
+## Project Structure
 
-- `src/App.tsx` — корневой оркестратор ленты и управления состоянием (~220 строк).
-- `src/adapters/feeds/` — подключаемые адаптеры провайдеров (`spark`, `classic`, `telegram`).
-- `src/components/FeedTopBar.tsx` — мобильная верхняя софт-панель (~160 строк).
-- `src/components/FeedTabsBar.tsx` — полоса горизонтальных табов (~90 строк).
-- `src/components/FeedPostCard.tsx` — карточка поста с мобильным шерингом (~170 строк).
-- `src/components/FeedBottomNav.tsx` — нижняя мобильная навигация (~70 строк).
-- `src/components/FeedDetailModal.tsx` — модальное чтение статьи (~150 строк).
-- `src/components/FeedDesktopRail.tsx` — правый сайдбар для планшетов и десктопов (~180 строк).
-- `src/api/client.ts` & `queries.ts` — типизированный API-клиент и React Query хуки.
+- `src/App.tsx` — Root router dispatching between the standard feed (`FeedStandardView`), Lemon-Bus moderation (`FeedBusView`), and Watchers (`FeedWatchersView`).
+- `src/views/FeedStandardView.tsx` — Primary feed workspace orchestrator (toolbar, filters, stream, desktop rail, modals, and live events).
+- `src/adapters/feeds/` — Pluggable feed adapters (`seasons`, `spark`, `classic`, `telegram`, `dev`, `privateFeeds`, `allStreams`, etc.).
+- `src/components/` — Feed UI components (`FeedToolbar`, `FeedStreamView`, `FeedPostCard`, `FeedDetailModal`, `FeedDesktopRail`, `LemonSeasonsModal`, note editors, cover studio, timeline actor selector, and workspace/pinning docks).
+- `src/feed-bus/` — Moderation workspace (`FeedBusView`, SSE live feed hooks, batch controls, edit/reject modals).
+- `src/core/` — Reusable core feed primitives (`CoreFeedStream`, `CoreFeedCard`, `CoreChipBar`, live stream hooks).
+- `src/api/` & `src/hooks/` — Typed API clients, TanStack Query hooks, filtering pipelines, live event subscriptions, and mode/auth synchronization.
+- `src/context/` — Workspace and pin actions context (`WorkspaceContext`).
+- `src/platform/` & `src/utils/` — Backend discovery, Tauri/native runtime helpers, routing, periods, and stream hierarchy utilities.
+
+---
+
+## Tech Stack
+
+- **Framework**: React 18, TypeScript, Vite
+- **State & Data**: TanStack React Query, Axios, SSE live events
+- **Styling & UI**: Tailwind CSS, Lucide Icons, `@dnd-kit`, `react-markdown` + `remark-gfm`
+- **Testing**: Vitest, React Testing Library, MSW
