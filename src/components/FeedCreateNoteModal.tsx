@@ -14,6 +14,7 @@ import { FeedAppRuntimeMode } from '../utils/appMode';
 import { FeedModeOption, resolveStreamPrivacy } from './toolbar/types';
 import { useModalBackdrop } from '../hooks/useModalBackdrop';
 import { useNotePresetAndLinkParser } from '../hooks/useNotePresetAndLinkParser';
+import { markLocallyCreatedNote } from '../hooks/useFeedLiveEvents';
 import { FeedAiDescriptionAssistant } from './FeedAiDescriptionAssistant';
 import { NotePosterPicker } from './notes/NotePosterPicker';
 import { FeedNotePresetBar } from './notes/FeedNotePresetBar';
@@ -47,6 +48,7 @@ import {
 export interface FeedCreateNoteModalProps {
   isOpen: boolean;
   onClose: () => void;
+  defaultFeedId?: string;
   defaultFeedSlug?: string;
   activeStreamSource?: string;
   activeStreamMode?: FeedModeOption | null;
@@ -71,6 +73,7 @@ const EMPTY_FEEDS: any[] = [];
 export const FeedCreateNoteModal: React.FC<FeedCreateNoteModalProps> = ({
   isOpen,
   onClose,
+  defaultFeedId,
   defaultFeedSlug,
   activeStreamSource,
   activeStreamMode,
@@ -85,13 +88,55 @@ export const FeedCreateNoteModal: React.FC<FeedCreateNoteModalProps> = ({
   const createNoteMutation = useCreateNote();
   const { backdropProps } = useModalBackdrop(onClose);
 
+  const findTargetFeed = React.useCallback(() => {
+    if (feeds.length === 0) return undefined;
+
+    // 1. Direct Feed ID match
+    if (defaultFeedId) {
+      const byId = feeds.find((f) => f.id === defaultFeedId);
+      if (byId) return byId;
+    }
+
+    const normalizeSlug = (s: string) => s.toLowerCase().trim().replace(/-/g, '_');
+
+    // 2. Default Feed Slug: exact match first, normalized fallback second
+    if (defaultFeedSlug) {
+      const exact = feeds.find((f) => f.slug === defaultFeedSlug);
+      if (exact) return exact;
+      const normalized = feeds.find((f) => normalizeSlug(f.slug) === normalizeSlug(defaultFeedSlug));
+      if (normalized) return normalized;
+    }
+
+    // 3. Active Stream Source: exact match first, normalized fallback second
+    if (
+      activeStreamSource &&
+      activeStreamSource !== 'all' &&
+      activeStreamSource !== 'private_feeds' &&
+      activeStreamSource !== 'telegram'
+    ) {
+      const exact = feeds.find((f) => f.slug === activeStreamSource);
+      if (exact) return exact;
+      const normalized = feeds.find((f) => normalizeSlug(f.slug) === normalizeSlug(activeStreamSource));
+      if (normalized) return normalized;
+    }
+
+    // 4. Single Feed Slug in active stream mode
+    if (activeStreamMode?.filterConfig?.feedSlugs && activeStreamMode.filterConfig.feedSlugs.length === 1) {
+      const singleSlug = activeStreamMode.filterConfig.feedSlugs[0];
+      const exact = feeds.find((f) => f.slug === singleSlug);
+      if (exact) return exact;
+      const normalized = feeds.find((f) => normalizeSlug(f.slug) === normalizeSlug(singleSlug));
+      if (normalized) return normalized;
+    }
+
+    return undefined;
+  }, [feeds, defaultFeedId, defaultFeedSlug, activeStreamSource, activeStreamMode]);
+
   const resolveDefaultPrivacy = (): 'private' | 'public' => {
     if (appMode === 'staging' || appMode === 'public') return 'public';
-    if (defaultFeedSlug && feeds.length > 0) {
-      const matched = feeds.find((f) => f.slug === defaultFeedSlug || slugsMatch(f.slug, defaultFeedSlug));
-      if (matched?.privacy === 'public') return 'public';
-      if (matched?.privacy === 'private') return 'private';
-    }
+    const matched = findTargetFeed();
+    if (matched?.privacy === 'public') return 'public';
+    if (matched?.privacy === 'private') return 'private';
     if (activeStreamMode) {
       const streamPriv = resolveStreamPrivacy(activeStreamMode);
       if (streamPriv === 'public' && activeStreamMode.id !== 'all') return 'public';
@@ -132,13 +177,18 @@ export const FeedCreateNoteModal: React.FC<FeedCreateNoteModalProps> = ({
       setType('SINGLE');
       setStartDate(getDefaultDateTimeLocal(defaultDate));
       setEndDate('');
-      setTargetPrivacy(resolveDefaultPrivacy());
       setTargetStatus(appMode === 'staging' ? 'DRAFT' : 'PUBLISHED');
       setPendingPosters([]);
       setFeedback(null);
-      setFeedId('');
+      const matched = findTargetFeed();
+      setFeedId(matched ? matched.id : '');
+      if (matched && appMode !== 'staging' && appMode !== 'public' && matched.privacy) {
+        setTargetPrivacy(matched.privacy === 'public' ? 'public' : 'private');
+      } else {
+        setTargetPrivacy(resolveDefaultPrivacy());
+      }
     }
-  }, [isOpen, defaultDate, appMode, notesPrivacy, initialSourceLink]);
+  }, [isOpen, defaultDate, appMode, notesPrivacy, initialSourceLink, findTargetFeed]);
 
   const {
     macros,
@@ -175,30 +225,22 @@ export const FeedCreateNoteModal: React.FC<FeedCreateNoteModalProps> = ({
     setPendingPosters,
   });
 
-  // Pre-select feed once feeds load without wiping user-edited title or startDate
+  // Pre-select feed once feeds load asynchronously if not already set
   useEffect(() => {
     if (!isOpen || feeds.length === 0) return;
 
-    let matched = defaultFeedSlug
-      ? feeds.find((f) => f.slug === defaultFeedSlug || slugsMatch(f.slug, defaultFeedSlug))
-      : undefined;
-
-    if (!matched && activeStreamSource && activeStreamSource !== 'all' && activeStreamSource !== 'private_feeds' && activeStreamSource !== 'telegram') {
-      matched = feeds.find((f) => slugsMatch(f.slug, activeStreamSource));
-    }
-
-    if (!matched && activeStreamMode?.filterConfig?.feedSlugs && activeStreamMode.filterConfig.feedSlugs.length === 1) {
-      const singleSlug = activeStreamMode.filterConfig.feedSlugs[0];
-      matched = feeds.find((f) => slugsMatch(f.slug, singleSlug));
-    }
-
-    if (matched) {
-      setFeedId((prev) => prev || matched!.id);
-      if (appMode !== 'staging' && appMode !== 'public' && matched.privacy) {
-        setTargetPrivacy(matched.privacy === 'public' ? 'public' : 'private');
+    setFeedId((prev) => {
+      if (prev) return prev;
+      const matched = findTargetFeed();
+      if (matched) {
+        if (appMode !== 'staging' && appMode !== 'public' && matched.privacy) {
+          setTargetPrivacy(matched.privacy === 'public' ? 'public' : 'private');
+        }
+        return matched.id;
       }
-    }
-  }, [isOpen, defaultFeedSlug, activeStreamSource, activeStreamMode, appMode, feeds]);
+      return prev;
+    });
+  }, [isOpen, feeds, findTargetFeed, appMode]);
 
   const selectedFeed = feeds.find((f) => f.id === feedId);
   const isTimeline = Boolean(
@@ -310,6 +352,10 @@ export const FeedCreateNoteModal: React.FC<FeedCreateNoteModalProps> = ({
         publishAt: targetStatus === 'PUBLISHED' ? resolvedStartDate : null,
         metadata: resolvedMetadata,
       });
+
+      if (newNote?.id) {
+        markLocallyCreatedNote(newNote.id);
+      }
 
       // Attach pending posters if selected during creation
       let finalNote = newNote;

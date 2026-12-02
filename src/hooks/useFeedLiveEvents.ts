@@ -31,6 +31,16 @@ export interface ChannelUpdateGroup {
   notes: Array<{ noteId: string; title: string }>;
 }
 
+const recentLocalNoteIds = new Set<string>();
+
+export function markLocallyCreatedNote(noteId: string): void {
+  if (!noteId) return;
+  recentLocalNoteIds.add(noteId);
+  setTimeout(() => {
+    recentLocalNoteIds.delete(noteId);
+  }, 15000);
+}
+
 export function useFeedLiveEvents() {
   const queryClient = useQueryClient();
   const [events, setEvents] = useState<LiveNoteEvent[]>([]);
@@ -71,6 +81,9 @@ export function useFeedLiveEvents() {
             return;
           }
           if (parsed && parsed.noteId) {
+            if (recentLocalNoteIds.has(parsed.noteId)) {
+              return;
+            }
             setEvents((prev) => {
               if (prev.some((item) => item.id === parsed.id || item.noteId === parsed.noteId)) {
                 return prev;

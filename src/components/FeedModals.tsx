@@ -25,6 +25,7 @@ export interface FeedModalsProps {
   isCreateNoteOpen: boolean;
   initialCreateSourceLink?: string | null;
   onCloseCreateNote: () => void;
+  selectedFeedId?: string;
   selectedFeedSlug?: string;
   activeStreamSource?: string;
   defaultDate: string;
@@ -73,6 +74,7 @@ export const FeedModals: React.FC<FeedModalsProps> = ({
   isCreateNoteOpen,
   initialCreateSourceLink,
   onCloseCreateNote,
+  selectedFeedId,
   selectedFeedSlug,
   activeStreamSource,
   defaultDate,
@@ -156,6 +158,7 @@ export const FeedModals: React.FC<FeedModalsProps> = ({
         <FeedCreateNoteModal
           isOpen={isCreateNoteOpen}
           onClose={onCloseCreateNote}
+          defaultFeedId={selectedFeedId}
           defaultFeedSlug={selectedFeedSlug}
           activeStreamSource={activeStreamSource}
           activeStreamMode={currentSourceMode}

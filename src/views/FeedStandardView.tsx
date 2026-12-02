@@ -607,6 +607,7 @@ export const FeedStandardView: React.FC<FeedStandardViewProps> = ({
         isCreateNoteOpen={isCreateNoteOpen}
         initialCreateSourceLink={initialCreateSourceLink}
         onCloseCreateNote={handleCloseCreateNote}
+        selectedFeedId={activeTabObj?.id}
         selectedFeedSlug={selectedFeedSlug}
         activeStreamSource={streamSource}
         defaultDate={isMonthFilterActive ? selectedMonth.format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD')}
