@@ -6,4 +6,5 @@ export * from './components/CoreChipBar';
 export * from './components/CoreFeedCard';
 export * from './components/CoreFeedStream';
 export * from './components/CoreFeedDetailModal';
+export * from './components/CoreCubesBackground';
 export * from './adapters/feedEntryAdapters';

@@ -7,6 +7,7 @@ import { FeedBusCard } from './components/FeedBusCard';
 import { FeedBusRejectModal } from './components/FeedBusRejectModal';
 import { FeedBusEditModal } from './components/FeedBusEditModal';
 import { FeedBusBatchBar } from './components/FeedBusBatchBar';
+import { CoreCubesBackground } from '../core';
 import { Inbox, Loader2, Sparkles } from 'lucide-react';
 
 interface FeedBusViewProps {
@@ -56,17 +57,21 @@ export const FeedBusView: React.FC<FeedBusViewProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-background text-on-surface flex flex-col font-sans">
+    <div className="relative min-h-screen bg-background text-on-surface flex flex-col font-sans">
+      <CoreCubesBackground variant="bus" />
+
       {/* 1. Header with Branding, Live Stats and Theme Toggle */}
-      <FeedBusHeader
-        stats={stats}
-        onExitFeedBus={onExitFeedBus}
-        isDarkMode={isDarkMode}
-        toggleTheme={toggleTheme}
-      />
+      <div className="relative z-10">
+        <FeedBusHeader
+          stats={stats}
+          onExitFeedBus={onExitFeedBus}
+          isDarkMode={isDarkMode}
+          toggleTheme={toggleTheme}
+        />
+      </div>
 
       {/* 2. Main Workspace Layout: Sidebar + Card Stream */}
-      <div className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 flex flex-col md:flex-row gap-6">
+      <div className="relative z-10 flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 flex flex-col md:flex-row gap-6">
         {/* Left: Category & Status Sidebar */}
         <FeedBusSidebar
           selectedStatus={selectedStatus}

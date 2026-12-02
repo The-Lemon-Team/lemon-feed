@@ -21,6 +21,7 @@ import { FeedOverlaysCluster } from '../components/FeedOverlaysCluster';
 import { useFeedLiveEvents } from '../hooks/useFeedLiveEvents';
 import { navigateToHostCalendar, navigateToHostTimeline } from '../utils/hostNavigation';
 import { FeedSourceMode } from '../adapters/feeds/types';
+import { CoreCubesBackground } from '../core';
 import { slugsMatch } from '@lenta/shared';
 
 export interface FeedStandardViewProps {
@@ -441,11 +442,12 @@ export const FeedStandardView: React.FC<FeedStandardViewProps> = ({
 
   return (
     <div
-      className={`min-h-screen bg-[#f8fafc] dark:bg-[#0e1621] text-slate-800 dark:text-[#e2e2e2] flex flex-col transition-colors w-full max-w-full overflow-x-hidden ${
+      className={`relative min-h-screen bg-[#f8fafc] dark:bg-[#0e1621] text-slate-800 dark:text-[#e2e2e2] flex flex-col transition-colors w-full max-w-full overflow-x-hidden ${
         isEmbed ? 'pb-4' : 'pb-28 sm:pb-8'
       }`}
     >
-      <main className="flex-1 max-w-5xl xl:max-w-6xl mx-auto w-full min-w-0 px-3 py-4 sm:px-5 sm:py-5 space-y-4">
+      <CoreCubesBackground variant="feed" />
+      <main className="relative z-10 flex-1 max-w-5xl xl:max-w-6xl mx-auto w-full min-w-0 px-3 py-4 sm:px-5 sm:py-5 space-y-4">
         {/* Unified Top Toolbar */}
         <FeedToolbar
           streamSource={streamSource}

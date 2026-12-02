@@ -1,0 +1,68 @@
+.cubes-bg-root {
+  contain: strict;
+  --cube-face-top: rgba(36, 129, 204, 0.055);
+  --cube-face-mid: rgba(36, 129, 204, 0.03);
+  --cube-face-amber-top: rgba(217, 119, 6, 0.055);
+  --cube-edge: rgba(36, 129, 204, 0.16);
+  --cube-edge-accent: rgba(14, 165, 233, 0.21);
+  --cube-backline: rgba(100, 116, 139, 0.14);
+  --cube-rail: rgba(100, 116, 139, 0.08);
+  --cube-rail-strong: rgba(36, 129, 204, 0.12);
+  --cube-impulse-primary: rgba(36, 129, 204, 0.26);
+  --cube-impulse-secondary: rgba(56, 189, 248, 0.18);
+  --cube-impulse-amber: rgba(217, 119, 6, 0.22);
+  --cube-node-dot: rgba(36, 129, 204, 0.22);
+  --cube-base-glow: rgba(36, 129, 204, 0.04);
+  --cube-base-glow-amber: rgba(245, 158, 11, 0.025);
+}
+
+.dark .cubes-bg-root {
+  --cube-face-top: rgba(56, 189, 248, 0.055);
+  --cube-face-mid: rgba(36, 129, 204, 0.03);
+  --cube-face-amber-top: rgba(251, 191, 36, 0.05);
+  --cube-edge: rgba(56, 189, 248, 0.15);
+  --cube-edge-accent: rgba(96, 165, 250, 0.22);
+  --cube-backline: rgba(148, 163, 184, 0.12);
+  --cube-rail: rgba(148, 163, 184, 0.065);
+  --cube-rail-strong: rgba(56, 189, 248, 0.11);
+  --cube-impulse-primary: rgba(56, 189, 248, 0.28);
+  --cube-impulse-secondary: rgba(51, 144, 236, 0.18);
+  --cube-impulse-amber: rgba(251, 191, 36, 0.22);
+  --cube-node-dot: rgba(56, 189, 248, 0.24);
+  --cube-base-glow: rgba(36, 129, 204, 0.06);
+  --cube-base-glow-amber: rgba(251, 191, 36, 0.025);
+}
+
+.cubes-bg-static-svg {
+  transform: translateZ(0);
+}
+
+/* Slow, gentle, outer-flank-only upward impulse glints (pure translate3d + opacity, no scale/jitter). */
+@keyframes pixelGlintRise {
+  0% {
+    transform: translate3d(0, 8vh, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  75% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(0, -104vh, 0);
+    opacity: 0;
+  }
+}
+
+.pixel-impulse-glint {
+  will-change: transform, opacity;
+  animation: pixelGlintRise linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-impulse-glint {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
