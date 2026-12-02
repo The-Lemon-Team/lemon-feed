@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { X, Plus } from 'lucide-react';
 import { UnifiedFeedTab } from '../../adapters/feeds';
+import { SymbolIcon } from '../common/SymbolIcon';
 import { useModalBackdrop } from '../../hooks/useModalBackdrop';
 
 interface FeedCategoriesSheetProps {
@@ -104,7 +105,7 @@ export const FeedCategoriesSheet: React.FC<FeedCategoriesSheetProps> = ({
               }`}
             >
               <div className="flex items-center gap-2 truncate">
-                <span>{t.emoji}</span>
+                <SymbolIcon icon={t.emoji} fallback="📁" className="text-xs shrink-0" />
                 <span className="truncate">{t.title}</span>
               </div>
               <span className="font-mono text-[10px]">{t.count}</span>

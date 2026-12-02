@@ -14,6 +14,7 @@ import { LemonLogo } from './LemonLogo';
 import { PeriodItem } from '../utils/periods';
 import { FeedActivitiesRailSection } from './activities/FeedActivitiesRailSection';
 import { StreamPrivacyBadge } from './common/StreamPrivacyBadge';
+import { SymbolIcon } from './common/SymbolIcon';
 import { getCalendarAppBaseUrl } from '../utils/hostNavigation';
 import { slugsMatch } from '@lenta/shared';
 
@@ -235,7 +236,7 @@ export const FeedDesktopRail: React.FC<FeedDesktopRailProps> = ({
 
         <div className="flex items-start gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/10 flex items-center justify-center text-base shrink-0">
-            {headerEmoji}
+            <SymbolIcon icon={headerEmoji} fallback="📡" className="text-base" />
           </div>
           <div className="min-w-0">
             <h4 className="font-semibold text-slate-900 dark:text-white truncate leading-tight">
@@ -456,7 +457,7 @@ export const FeedDesktopRail: React.FC<FeedDesktopRailProps> = ({
                 }`}
               >
                 <div className="flex items-center gap-2 truncate">
-                  <span>{tab.emoji}</span>
+                  <SymbolIcon icon={tab.emoji} fallback="📁" className="text-xs shrink-0" />
                   <span className="truncate">{tab.shortTitle}</span>
                   {tab.badgeLabel ? (
                     <span

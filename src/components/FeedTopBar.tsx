@@ -14,6 +14,7 @@ import {
 import { FeedAccountInfo } from '../api/client';
 import { FeedSourceMode } from '../adapters/feeds/types';
 import { LemonLogo } from './LemonLogo';
+import { SymbolIcon } from './common/SymbolIcon';
 import { getCalendarAppBaseUrl } from '../utils/hostNavigation';
 
 export interface FeedTopBarProps {
@@ -101,7 +102,7 @@ export const FeedTopBar: React.FC<FeedTopBarProps> = ({
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  <span>{mode.emoji}</span>
+                  <SymbolIcon icon={mode.emoji} fallback="📁" className="text-xs shrink-0" />
                   <span>{mode.label}</span>
                   {mode.badge && (
                     <span className="text-[9px] px-1 py-0.2 rounded-full bg-blue-100 dark:bg-blue-900/50 text-[#2481cc] dark:text-blue-300 font-mono font-bold">
@@ -236,7 +237,7 @@ export const FeedTopBar: React.FC<FeedTopBarProps> = ({
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                <span className="text-xs">{mode.emoji}</span>
+                <SymbolIcon icon={mode.emoji} fallback="📁" className="text-xs shrink-0" />
                 <span className="truncate">{mode.label}</span>
                 {mode.badge && (
                   <span className="text-[8px] px-1 py-0.2 rounded-full bg-blue-100 dark:bg-blue-900/50 text-[#2481cc] dark:text-blue-300 font-mono font-bold shrink-0">

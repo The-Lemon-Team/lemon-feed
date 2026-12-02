@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { UnifiedFeedTab, FeedSourceMode } from '../adapters/feeds/types';
+import { SymbolIcon } from './common/SymbolIcon';
 import { X } from 'lucide-react';
 
 export interface FeedTabsBarProps {
@@ -151,7 +152,7 @@ export const FeedTabsBar: React.FC<FeedTabsBarProps> = ({
                   : 'bg-white/90 dark:bg-[#18222d]/90 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-white/10 hover:border-[#2481cc]/40 dark:hover:border-white/25 hover:bg-slate-50 dark:hover:bg-[#1f2b38]'
               }`}
             >
-              <span>{tab.emoji}</span>
+              <SymbolIcon icon={tab.emoji} fallback="📁" className="text-xs shrink-0" />
               <span>{tab.shortTitle}</span>
               {tab.badgeLabel ? (
                 <span
@@ -238,7 +239,7 @@ export const FeedTabsBar: React.FC<FeedTabsBarProps> = ({
                     : 'bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300'
                 }`}
               >
-                <span>{sub.emoji}</span>
+                <SymbolIcon icon={sub.emoji} fallback="📁" className="text-xs shrink-0" />
                 <span>{sub.title}</span>
                 <span className="font-mono text-[9px] opacity-80">{sub.count}</span>
               </button>

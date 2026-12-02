@@ -16,6 +16,10 @@ export interface SymbolIconProps {
  * Ligature names are normalized to snake_case and rendered with the `.material-symbols-outlined`
  * font class, which uses `overflow: hidden; width: 1em; height: 1em` to prevent FOUT text overflow.
  */
+const COMPAT_EMOJI_MAP: Record<string, string> = {
+  '🪙': '💎',
+};
+
 export const SymbolIcon: React.FC<SymbolIconProps> = ({
   icon,
   className = '',
@@ -24,7 +28,8 @@ export const SymbolIcon: React.FC<SymbolIconProps> = ({
   title,
   style,
 }) => {
-  const raw = (icon || fallback || '').trim();
+  const trimmed = (icon || fallback || '').trim();
+  const raw = COMPAT_EMOJI_MAP[trimmed] || trimmed;
   if (!raw) return null;
 
   const combinedStyle: React.CSSProperties = {
