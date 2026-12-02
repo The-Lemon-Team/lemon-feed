@@ -23,7 +23,48 @@ function readEnvFile(dir: string): Record<string, string> {
   return result;
 }
 
-export default defineConfig(({ mode }) => {
+async function resolveWatchersProxyTarget(env: Record<string, string>): Promise<string> {
+  if (env.VITE_WATCHERS_PROXY_TARGET) {
+    return env.VITE_WATCHERS_PROXY_TARGET;
+  }
+  const projectariumBase = (
+    env.PROJECTARIUM_URL ||
+    env.LEMON_PROJECTARIUM_URL ||
+    env.CORE_COMBINATOR_URL ||
+    'http://127.0.0.1:3000/api'
+  ).replace(/\/+$/, '');
+
+  try {
+    const res = await fetch(`${projectariumBase}/projectarium/pool`, {
+      signal: AbortSignal.timeout(1500),
+    });
+    if (res.ok) {
+      const pool = (await res.json()) as Array<{
+        projectSlug?: string;
+        app?: { appName?: string; host?: string; port?: number; status?: string };
+      }>;
+      const matches = pool.filter(
+        (entry) =>
+          entry.projectSlug === 'lemon-watchers' &&
+          entry.app?.appName === 'lemon-watchers-api' &&
+          typeof entry.app?.port === 'number'
+      );
+      const online = matches.reverse().find((m) => m.app?.status === 'ONLINE') || matches[0];
+      if (online?.app?.port) {
+        const projectariumHost = new URL(projectariumBase).hostname;
+        const appHost = online.app.host || '127.0.0.1';
+        const isLocal = (h: string) => ['localhost', '127.0.0.1', '::1'].includes(h.toLowerCase());
+        const targetHost = isLocal(appHost) && !isLocal(projectariumHost) ? projectariumHost : appHost;
+        return `http://${targetHost}:${online.app.port}`;
+      }
+    }
+  } catch {
+    // Fallback to default port
+  }
+  return 'http://127.0.0.1:3040';
+}
+
+export default defineConfig(async ({ mode }) => {
   const envDir = path.resolve(__dirname, '../../');
   const rawFileEnv = readEnvFile(envDir);
   const fileEnv = loadEnv(mode, envDir, '');
@@ -33,7 +74,7 @@ export default defineConfig(({ mode }) => {
   const defaultPort = isWatchersMode ? 5182 : isPublicMode ? 5181 : 5180;
   const port = Number(env.VITE_PORT || env.PORT || defaultPort);
   const outDir = isWatchersMode ? 'dist-watchers' : isPublicMode ? 'dist-public' : 'dist';
-  const watchersTarget = env.VITE_WATCHERS_PROXY_TARGET || 'http://127.0.0.1:3040';
+  const watchersTarget = await resolveWatchersProxyTarget(env);
   const backendTarget = rawFileEnv.VITE_API_URL || env.VITE_API_URL || 'http://localhost:3002';
   return {
   envDir,
