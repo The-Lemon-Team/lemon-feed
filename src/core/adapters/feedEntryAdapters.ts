@@ -37,6 +37,87 @@ const WATCHER_CATEGORY_META: Record<
   string,
   { label: string; emoji: string; colorClass: string }
 > = {
+  'ai-ru': {
+    label: 'AI & Нейросети',
+    emoji: '🤖',
+    colorClass: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border-indigo-500/25',
+  },
+  'ai-en': {
+    label: 'Artificial Intelligence',
+    emoji: '🤖',
+    colorClass: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border-indigo-500/25',
+  },
+  'cybersec-ru': {
+    label: 'Кибербезопасность',
+    emoji: '🛡️',
+    colorClass: 'bg-rose-500/10 text-rose-600 dark:text-rose-300 border-rose-500/25',
+  },
+  'cybersec-en': {
+    label: 'Cybersecurity',
+    emoji: '🛡️',
+    colorClass: 'bg-rose-500/10 text-rose-600 dark:text-rose-300 border-rose-500/25',
+  },
+  'it-ru': {
+    label: 'IT & Хабр',
+    emoji: '💻',
+    colorClass: 'bg-sky-500/10 text-sky-600 dark:text-sky-300 border-sky-500/25',
+  },
+  'it-en': {
+    label: 'IT',
+    emoji: '💻',
+    colorClass: 'bg-sky-500/10 text-sky-600 dark:text-sky-300 border-sky-500/25',
+  },
+  'politics-ru': {
+    label: 'Политика & Мир',
+    emoji: '🌍',
+    colorClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/25',
+  },
+  'politics-en': {
+    label: 'Politics & World',
+    emoji: '🌍',
+    colorClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/25',
+  },
+  'frontier-ru': {
+    label: 'Фронтир & Tech',
+    emoji: '🚀',
+    colorClass: 'bg-purple-500/10 text-purple-600 dark:text-purple-300 border-purple-500/25',
+  },
+  'frontier-en': {
+    label: 'Frontier & Tech',
+    emoji: '🚀',
+    colorClass: 'bg-purple-500/10 text-purple-600 dark:text-purple-300 border-purple-500/25',
+  },
+  'crypto-ru': {
+    label: 'Крипто & Web3',
+    emoji: '💎',
+    colorClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/25',
+  },
+  'crypto-en': {
+    label: 'Crypto & Web3',
+    emoji: '💎',
+    colorClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/25',
+  },
+  'economy-ru': {
+    label: 'Экономика & Рынки',
+    emoji: '📈',
+    colorClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/25',
+  },
+  'economy-en': {
+    label: 'Economy & Markets',
+    emoji: '📈',
+    colorClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/25',
+  },
+  'science-ru': {
+    label: 'Наука & Космос',
+    emoji: '🔬',
+    colorClass: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 border-cyan-500/25',
+  },
+  'science-en': {
+    label: 'Science & Space',
+    emoji: '🔬',
+    colorClass: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 border-cyan-500/25',
+  },
+  // Legacy fallback aliases
   ai: {
     label: 'AI & Нейросети',
     emoji: '🤖',
@@ -48,7 +129,7 @@ const WATCHER_CATEGORY_META: Record<
     colorClass: 'bg-rose-500/10 text-rose-600 dark:text-rose-300 border-rose-500/25',
   },
   habr: {
-    label: 'Хабр & IT',
+    label: 'IT & Хабр',
     emoji: '💻',
     colorClass: 'bg-sky-500/10 text-sky-600 dark:text-sky-300 border-sky-500/25',
   },
@@ -61,6 +142,21 @@ const WATCHER_CATEGORY_META: Record<
     label: 'Фронтир & Tech',
     emoji: '🚀',
     colorClass: 'bg-purple-500/10 text-purple-600 dark:text-purple-300 border-purple-500/25',
+  },
+  crypto: {
+    label: 'Крипто & Web3',
+    emoji: '💎',
+    colorClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/25',
+  },
+  economy: {
+    label: 'Экономика & Рынки',
+    emoji: '📈',
+    colorClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/25',
+  },
+  science: {
+    label: 'Наука & Космос',
+    emoji: '🔬',
+    colorClass: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 border-cyan-500/25',
   },
 };
 
