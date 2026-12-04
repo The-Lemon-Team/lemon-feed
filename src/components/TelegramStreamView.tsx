@@ -266,7 +266,7 @@ export const TelegramStreamView: React.FC<TelegramStreamViewProps> = ({
           <span className="text-xs font-mono">Синхронизация постов Telegram...</span>
         </div>
       ) : posts.length === 0 ? (
-        <div className="p-8 rounded-2xl border border-dashed border-slate-200 dark:border-white/10 text-center text-slate-400 space-y-1">
+        <div className="p-8 rounded-2xl border border-dashed border-slate-300 dark:border-white/10 bg-white/80 dark:bg-transparent text-center text-slate-400 space-y-1">
           <p className="text-xs font-medium">Нет постов в выбранной папке</p>
         </div>
       ) : (

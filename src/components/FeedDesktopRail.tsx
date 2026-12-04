@@ -212,7 +212,7 @@ export const FeedDesktopRail: React.FC<FeedDesktopRailProps> = ({
   return (
     <aside className="w-72 xl:w-80 shrink-0 hidden md:flex flex-col space-y-3.5 select-none text-xs sticky top-20">
       {/* 1. Channel Overview Card */}
-      <div className="p-4 rounded-2xl bg-white/95 dark:bg-[#18222d]/95 border border-slate-200/80 dark:border-white/[0.08] shadow-soft space-y-2.5">
+      <div className="p-4 rounded-2xl bg-white/95 dark:bg-[#18222d]/95 border border-slate-300/90 dark:border-white/[0.08] shadow-soft space-y-2.5">
         <div className="flex items-center justify-between">
           <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-slate-400 dark:text-slate-500">
             О канале / ленте
@@ -325,7 +325,7 @@ export const FeedDesktopRail: React.FC<FeedDesktopRailProps> = ({
         <button
           type="button"
           onClick={onCreateNote}
-          className="w-full flex items-center justify-between p-3 rounded-2xl bg-white/95 dark:bg-[#18222d]/95 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 border border-slate-200/80 dark:border-white/[0.08] hover:border-emerald-500/40 dark:hover:border-emerald-500/30 shadow-soft group transition-all cursor-pointer text-left"
+          className="w-full flex items-center justify-between p-3 rounded-2xl bg-white/95 dark:bg-[#18222d]/95 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 border border-slate-300/90 dark:border-white/[0.08] hover:border-emerald-500/40 dark:hover:border-emerald-500/30 shadow-soft group transition-all cursor-pointer text-left"
           title="Добавить новую заметку"
         >
           <div className="flex items-center gap-2.5 min-w-0">
@@ -386,7 +386,7 @@ export const FeedDesktopRail: React.FC<FeedDesktopRailProps> = ({
       )}
 
       {/* 3. Folders Widget */}
-      <div className="p-4 rounded-2xl bg-white/95 dark:bg-[#18222d]/95 border border-slate-200/80 dark:border-white/[0.08] shadow-soft space-y-2.5">
+      <div className="p-4 rounded-2xl bg-white/95 dark:bg-[#18222d]/95 border border-slate-300/90 dark:border-white/[0.08] shadow-soft space-y-2.5">
         <div className="flex items-center justify-between">
           <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
             <Layers className="w-3 h-3 text-[#2481cc]" />
@@ -503,7 +503,7 @@ export const FeedDesktopRail: React.FC<FeedDesktopRailProps> = ({
 
       {/* 3. Link to Calendar (Календарная сетка - Hidden in Public Mode) */}
       {!isPublicMode && onNavigateToCalendar && (
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-[#2481cc]/10 to-indigo-500/10 border border-[#2481cc]/25 shadow-soft space-y-2">
+        <div className="p-4 rounded-2xl bg-gradient-to-br from-[#2481cc]/10 to-indigo-500/10 border border-[#2481cc]/35 dark:border-[#2481cc]/25 shadow-soft space-y-2">
           <div className="flex items-center gap-2 text-[#2481cc] font-semibold">
             <Calendar className="w-3.5 h-3.5" />
             <span>Календарная сетка</span>
@@ -533,7 +533,7 @@ export const FeedDesktopRail: React.FC<FeedDesktopRailProps> = ({
 
       {/* 4. Trending Tags */}
       {availableTags.length > 0 && (
-        <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-[#18222d]/95 border border-slate-200/80 dark:border-white/[0.08] shadow-soft space-y-2">
+        <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-[#18222d]/95 border border-slate-300/90 dark:border-white/[0.08] shadow-soft space-y-2">
           <div className="flex items-center gap-1.5 text-slate-400 font-mono text-[10px] uppercase font-bold tracking-wider">
             <TrendingUp className="w-3 h-3 text-[#2481cc]" />
             <span>Темы и теги</span>

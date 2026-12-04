@@ -9,7 +9,7 @@
     --sar: env(safe-area-inset-right);
     --sab: env(safe-area-inset-bottom);
     --sal: env(safe-area-inset-left);
-    --feed-bg: 248 250 252;
+    --feed-bg: 241 245 249;
     --surface-container: 255 255 255;
     --surface-container-highest: 241 245 249;
     --surface-variant: 226 232 240;
@@ -44,7 +44,7 @@
   }
 
   body {
-    @apply bg-[#f8fafc] text-slate-800 dark:bg-[#0e1621] dark:text-[#e2e2e2] font-sans antialiased;
+    @apply bg-[#f1f5f9] text-slate-800 dark:bg-[#0e1621] dark:text-[#e2e2e2] font-sans antialiased;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -245,6 +245,16 @@
 /* Smooth GPU-composited DragOverlay pickup & drop (1:1 scale preserves subpixel rect accuracy) */
 .animate-dnd-lift {
   will-change: transform;
+}
+
+/* Ensure external workspace headers & standalone wrappers align with feed-app light theme contrast */
+:root:not(.dark) .min-h-screen.bg-\[\#f8fafc\] {
+  background-color: #f1f5f9;
+}
+
+:root:not(.dark) header.rounded-2xl.border-slate-200\/80 {
+  border-color: rgb(203 213 225 / 0.9);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
 }
 
 @media (prefers-reduced-motion: reduce) {

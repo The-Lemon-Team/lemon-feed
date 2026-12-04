@@ -19,7 +19,7 @@ export const FeedActivitiesRailSection: React.FC<FeedActivitiesRailSectionProps>
   if (periods.length === 0) return null;
 
   return (
-    <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-[#18222d]/95 border border-slate-200/80 dark:border-white/[0.08] shadow-soft space-y-2.5">
+    <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-[#18222d]/95 border border-slate-300/90 dark:border-white/[0.08] shadow-soft space-y-2.5">
       <div className="flex items-center justify-between">
         <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
           <Sparkles className="w-3 h-3 text-violet-500" />
@@ -55,7 +55,7 @@ export const FeedActivitiesRailSection: React.FC<FeedActivitiesRailSectionProps>
               className={`w-full text-left p-2.5 rounded-xl border transition-all cursor-pointer flex items-start justify-between gap-2 ${
                 isSelected
                   ? 'bg-violet-500/15 border-violet-500/40 text-violet-900 dark:text-white shadow-xs'
-                  : 'bg-slate-50/80 dark:bg-white/[0.03] border-slate-200/60 dark:border-white/[0.06] hover:bg-slate-100/80 dark:hover:bg-white/[0.06]'
+                  : 'bg-slate-50/80 dark:bg-white/[0.03] border-slate-300/75 dark:border-white/[0.06] hover:bg-slate-100/80 dark:hover:bg-white/[0.06]'
               }`}
             >
               <div className="min-w-0 flex-1">

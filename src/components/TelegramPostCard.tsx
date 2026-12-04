@@ -65,7 +65,7 @@ export const TelegramPostCard: React.FC<TelegramPostCardProps> = React.memo(({
   };
 
   return (
-    <article className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#17212b] border border-slate-200/80 dark:border-white/[0.08] shadow-xs hover:border-slate-300 dark:hover:border-white/20 transition-all duration-200 space-y-3 animate-fade-in overflow-hidden">
+    <article className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#17212b] border border-slate-300/90 dark:border-white/[0.08] shadow-[0_1px_3px_0_rgba(15,23,42,0.08),0_1px_2px_-1px_rgba(15,23,42,0.05)] hover:border-[#2481cc]/60 dark:hover:border-white/20 transition-all duration-200 space-y-3 animate-fade-in overflow-hidden">
       {/* 1. Channel Header */}
       <div className="flex items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5 min-w-0">

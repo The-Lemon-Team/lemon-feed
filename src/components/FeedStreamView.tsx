@@ -142,7 +142,7 @@ export const FeedStreamView: React.FC<FeedStreamViewProps> = ({
             </div>
           ) : feedItems.length === 0 ? (
             isCustomSpace ? (
-              <div className="p-8 sm:p-10 rounded-2xl border border-dashed border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] text-center space-y-4 shadow-2xs">
+              <div className="p-8 sm:p-10 rounded-2xl border border-dashed border-slate-300 dark:border-white/10 bg-white/80 dark:bg-white/[0.03] text-center space-y-4 shadow-2xs">
                 <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 dark:bg-amber-500/20 border border-amber-500/25 flex items-center justify-center text-2xl shadow-xs">
                   <SymbolIcon icon={activeMode?.emoji || '✨'} fallback="📁" className="text-2xl" />
                 </div>
@@ -180,7 +180,7 @@ export const FeedStreamView: React.FC<FeedStreamViewProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="p-10 rounded-2xl border border-dashed border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/5 text-center text-slate-400 space-y-3">
+              <div className="p-10 rounded-2xl border border-dashed border-slate-300 dark:border-white/10 bg-white/80 dark:bg-white/5 text-center text-slate-400 space-y-3">
                 <Inbox className="w-8 h-8 mx-auto text-slate-300 dark:text-slate-600" />
                 <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                   {streamSource === 'spark' && !searchQuery

@@ -49,7 +49,7 @@ export const FeedBusCard: React.FC<FeedBusCardProps> = ({
             ? 'bg-emerald-500/5 border-emerald-500/30'
             : isRejected
               ? 'bg-rose-500/5 border-rose-500/30 opacity-75'
-              : 'bg-surface-container/70 border-outline-variant/30 hover:border-outline-variant/60 shadow-xs'
+              : 'bg-surface-container/95 dark:bg-surface-container/70 border-slate-300/90 dark:border-outline-variant/30 hover:border-[#2481cc]/60 dark:hover:border-outline-variant/60 shadow-xs'
       }`}
     >
       <div className="flex items-start gap-3">

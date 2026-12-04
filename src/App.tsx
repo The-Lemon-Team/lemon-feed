@@ -57,7 +57,7 @@ export const App: React.FC = () => {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] dark:bg-[#0e1621] text-slate-500 text-xs font-mono">
+          <div className="min-h-screen flex items-center justify-center bg-[#f1f5f9] dark:bg-[#0e1621] text-slate-500 text-xs font-mono">
             Загрузка ленты Lemon Watchers...
           </div>
         }

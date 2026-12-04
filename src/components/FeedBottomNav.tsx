@@ -27,7 +27,7 @@ export const FeedBottomNav: React.FC<FeedBottomNavProps> = ({
   isPublicMode = false,
 }) => {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-30 sm:hidden bg-white/95 dark:bg-[#18222d]/95 backdrop-blur-lg border-t border-slate-200/80 dark:border-white/[0.08] transition-colors pb-[max(0.5rem,var(--sab))]">
+    <nav className="fixed bottom-0 left-0 right-0 z-30 sm:hidden bg-white/95 dark:bg-[#18222d]/95 backdrop-blur-lg border-t border-slate-300/90 dark:border-white/[0.08] transition-colors pb-[max(0.5rem,var(--sab))]">
       <div className="flex items-center justify-around px-2 pt-1.5">
         {/* 1. Stream */}
         <button

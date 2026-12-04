@@ -171,7 +171,7 @@ export const FeedBusSidebar: React.FC<FeedBusSidebarProps> = ({
   return (
     <aside className="w-full md:w-60 shrink-0 space-y-4 select-none">
       {/* 1. Status Filter Section */}
-      <div className="bg-white/95 dark:bg-[#18222d]/95 rounded-2xl p-3 border border-slate-200/80 dark:border-white/[0.08] shadow-soft space-y-1.5">
+      <div className="bg-white/95 dark:bg-[#18222d]/95 rounded-2xl p-3 border border-slate-300/90 dark:border-white/[0.08] shadow-soft space-y-1.5">
         <div className="px-2 py-1 text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
           Статус очереди
         </div>
@@ -227,7 +227,7 @@ export const FeedBusSidebar: React.FC<FeedBusSidebarProps> = ({
       </div>
 
       {/* 2. Category / Channel Filter Section */}
-      <div className="bg-white/95 dark:bg-[#18222d]/95 rounded-2xl p-3 border border-slate-200/80 dark:border-white/[0.08] shadow-soft space-y-1.5">
+      <div className="bg-white/95 dark:bg-[#18222d]/95 rounded-2xl p-3 border border-slate-300/90 dark:border-white/[0.08] shadow-soft space-y-1.5">
         <div className="px-2 py-1 text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
           Тематические каналы
         </div>

@@ -142,10 +142,10 @@ function CoreFeedCardInner<TEntry extends FeedEntry<any> = FeedEntry>({
   return (
     <article
       onClick={() => onOpenDetail?.(entry)}
-      className={`relative rounded-2xl border bg-white dark:bg-[#17212b] shadow-[0_1px_3px_0_rgba(15,23,42,0.06),0_1px_2px_-1px_rgba(15,23,42,0.04)] hover:shadow-md p-4 sm:p-5 select-none cursor-pointer transition-[border-color,box-shadow] duration-150 animate-fade-in group max-w-full z-0 ${
+      className={`relative rounded-2xl border bg-white dark:bg-[#17212b] shadow-[0_1px_3px_0_rgba(15,23,42,0.08),0_1px_2px_-1px_rgba(15,23,42,0.05)] hover:shadow-md p-4 sm:p-5 select-none cursor-pointer transition-[border-color,box-shadow] duration-150 animate-fade-in group max-w-full z-0 ${
         isSelected
           ? 'border-[#2481cc] ring-2 ring-[#2481cc]/25 dark:border-[#3390ec]'
-          : 'border-slate-200 dark:border-white/[0.08] hover:border-[#2481cc]/50 dark:hover:border-[#3390ec]/50'
+          : 'border-slate-300/90 dark:border-white/[0.08] hover:border-[#2481cc]/60 dark:hover:border-[#3390ec]/50'
       }`}
     >
       {/* Optional scenario top bar (e.g. staging moderation or watchers status) */}
@@ -372,7 +372,7 @@ function CoreFeedCardInner<TEntry extends FeedEntry<any> = FeedEntry>({
       {slots?.renderBodyExtras?.(entry)}
 
       {/* 4. Footer */}
-      <div className="pt-2.5 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#708499] flex-wrap">
+      <div className="pt-2.5 border-t border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#708499] flex-wrap">
         <div className="flex items-center gap-2.5 flex-wrap">
           {isHighResonance && (
             <div className="flex items-center gap-1 text-amber-700 dark:text-amber-400 font-semibold text-[10px] bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-full border border-amber-300/70 dark:border-amber-800/40">

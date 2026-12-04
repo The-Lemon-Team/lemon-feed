@@ -1,19 +1,19 @@
 .cubes-bg-root {
   contain: strict;
-  --cube-face-top: rgba(36, 129, 204, 0.055);
-  --cube-face-mid: rgba(36, 129, 204, 0.03);
-  --cube-face-amber-top: rgba(217, 119, 6, 0.055);
-  --cube-edge: rgba(36, 129, 204, 0.16);
-  --cube-edge-accent: rgba(14, 165, 233, 0.21);
-  --cube-backline: rgba(100, 116, 139, 0.14);
-  --cube-rail: rgba(100, 116, 139, 0.08);
-  --cube-rail-strong: rgba(36, 129, 204, 0.12);
-  --cube-impulse-primary: rgba(36, 129, 204, 0.26);
-  --cube-impulse-secondary: rgba(56, 189, 248, 0.18);
-  --cube-impulse-amber: rgba(217, 119, 6, 0.22);
-  --cube-node-dot: rgba(36, 129, 204, 0.22);
-  --cube-base-glow: rgba(36, 129, 204, 0.04);
-  --cube-base-glow-amber: rgba(245, 158, 11, 0.025);
+  --cube-face-top: rgba(36, 129, 204, 0.1);
+  --cube-face-mid: rgba(36, 129, 204, 0.065);
+  --cube-face-amber-top: rgba(217, 119, 6, 0.09);
+  --cube-edge: rgba(36, 129, 204, 0.28);
+  --cube-edge-accent: rgba(14, 165, 233, 0.34);
+  --cube-backline: rgba(100, 116, 139, 0.24);
+  --cube-rail: rgba(100, 116, 139, 0.16);
+  --cube-rail-strong: rgba(36, 129, 204, 0.24);
+  --cube-impulse-primary: rgba(36, 129, 204, 0.38);
+  --cube-impulse-secondary: rgba(56, 189, 248, 0.28);
+  --cube-impulse-amber: rgba(217, 119, 6, 0.34);
+  --cube-node-dot: rgba(36, 129, 204, 0.36);
+  --cube-base-glow: rgba(36, 129, 204, 0.075);
+  --cube-base-glow-amber: rgba(245, 158, 11, 0.045);
 }
 
 .dark .cubes-bg-root {

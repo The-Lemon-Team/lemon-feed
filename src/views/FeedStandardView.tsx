@@ -442,7 +442,7 @@ export const FeedStandardView: React.FC<FeedStandardViewProps> = ({
 
   return (
     <div
-      className={`relative min-h-screen bg-[#f8fafc] dark:bg-[#0e1621] text-slate-800 dark:text-[#e2e2e2] flex flex-col transition-colors w-full max-w-full overflow-x-hidden ${
+      className={`relative min-h-screen bg-[#f1f5f9] dark:bg-[#0e1621] text-slate-800 dark:text-[#e2e2e2] flex flex-col transition-colors w-full max-w-full overflow-x-hidden ${
         isEmbed ? 'pb-4' : 'pb-28 sm:pb-8'
       }`}
     >

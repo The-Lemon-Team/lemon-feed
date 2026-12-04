@@ -53,7 +53,7 @@ export const FeedBusHeader: React.FC<FeedBusHeaderProps> = ({
   toggleTheme,
 }) => {
   return (
-    <header className="sticky top-0 z-30 bg-surface-container/95 backdrop-blur-md border-b border-outline-variant/30 px-3 sm:px-6 py-2.5 shadow-sm transition-colors">
+    <header className="sticky top-0 z-30 bg-surface-container/95 backdrop-blur-md border-b border-slate-300/90 dark:border-outline-variant/30 px-3 sm:px-6 py-2.5 shadow-sm transition-colors">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         {/* Left: Back to Standard Feed & Branding */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">

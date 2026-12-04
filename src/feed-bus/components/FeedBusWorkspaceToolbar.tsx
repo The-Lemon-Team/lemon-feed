@@ -21,7 +21,7 @@ export const FeedBusWorkspaceToolbar: React.FC<FeedBusWorkspaceToolbarProps> = (
   isLoading,
 }) => {
   return (
-    <div className="bg-white/95 dark:bg-[#18222d]/95 rounded-2xl p-2.5 sm:p-3 border border-slate-200/80 dark:border-white/[0.08] shadow-soft flex flex-col sm:flex-row sm:items-center gap-2.5">
+    <div className="bg-white/95 dark:bg-[#18222d]/95 rounded-2xl p-2.5 sm:p-3 border border-slate-300/90 dark:border-white/[0.08] shadow-soft flex flex-col sm:flex-row sm:items-center gap-2.5">
       {/* Search input */}
       <div className="relative flex-1 min-w-0">
         <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none" />
