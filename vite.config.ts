@@ -61,7 +61,7 @@ async function resolveWatchersProxyTarget(env: Record<string, string>): Promise<
   } catch {
     // Fallback to default port
   }
-  return 'http://127.0.0.1:3040';
+  return 'http://127.0.0.1:3070';
 }
 
 export default defineConfig(async ({ mode }) => {
