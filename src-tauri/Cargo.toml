@@ -1,0 +1,24 @@
+[package]
+name = "lemon-feed-mobile"
+version = "0.1.0"
+description = "Lemon Feed — Mobile News & Streams App with Share Target (Tauri v2)"
+authors = ["LemonStack · Ginny & StarLeader"]
+edition = "2021"
+
+[lib]
+name = "lemon_feed_mobile_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.dev.build-override]
+debug = false
+
+[profile.release.build-override]
+debug = false

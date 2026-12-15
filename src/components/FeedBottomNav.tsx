@@ -16,6 +16,7 @@ export interface FeedBottomNavProps {
   onOpenLemonSeasons?: () => void;
   onCreateNote?: () => void;
   isPublicMode?: boolean;
+  activeChannelsBadgeCount?: number;
 }
 
 export const FeedBottomNav: React.FC<FeedBottomNavProps> = ({
@@ -25,6 +26,7 @@ export const FeedBottomNav: React.FC<FeedBottomNavProps> = ({
   onOpenLemonSeasons,
   onCreateNote,
   isPublicMode = false,
+  activeChannelsBadgeCount = 0,
 }) => {
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-30 sm:hidden bg-white/95 dark:bg-[#18222d]/95 backdrop-blur-lg border-t border-slate-300/90 dark:border-white/[0.08] transition-colors pb-[max(0.5rem,var(--sab))]">
@@ -43,18 +45,25 @@ export const FeedBottomNav: React.FC<FeedBottomNavProps> = ({
           <span className="text-[10px] font-medium leading-none">Поток</span>
         </button>
 
-        {/* 2. Categories */}
+        {/* 2. Categories & Presets */}
         <button
           type="button"
           onClick={() => onSelectTab('categories')}
-          className={`flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition-colors ${
+          className={`relative flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition-colors ${
             activeTab === 'categories'
               ? 'text-[#2481cc] dark:text-[#64b5f6]'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
           }`}
         >
-          <Layers className="w-5 h-5" />
-          <span className="text-[10px] font-medium leading-none">Категории</span>
+          <div className="relative">
+            <Layers className="w-5 h-5" />
+            {activeChannelsBadgeCount > 0 && (
+              <span className="absolute -top-1.5 -right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-indigo-600 text-white text-[9px] font-mono font-bold flex items-center justify-center leading-none">
+                {activeChannelsBadgeCount}
+              </span>
+            )}
+          </div>
+          <span className="text-[10px] font-medium leading-none">Каналы</span>
         </button>
 
         {/* 3. Create Note (Mobile Quick Add) */}

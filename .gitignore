@@ -2,6 +2,12 @@ node_modules
 dist
 dist-public
 dist-watchers
+dist-mobile
+.tmp-build
+src-tauri/target
+src-tauri/gen/android/app/build
+src-tauri/gen/android/.gradle
+src-tauri/gen/android/local.properties
 .turbo
 *.tsbuildinfo
 .DS_Store

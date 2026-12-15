@@ -18,6 +18,7 @@ interface UseFeedItemsPipelineOptions {
   refetch: () => void;
   streamSource: string;
   selectedFeedSlug?: string;
+  selectedFeedSlugs?: string[];
   deferredSearchQuery: string;
   isMonthFilterActive: boolean;
   selectedMonth: Dayjs;
@@ -40,6 +41,7 @@ export function useFeedItemsPipeline({
   refetch,
   streamSource,
   selectedFeedSlug,
+  selectedFeedSlugs,
   deferredSearchQuery,
   isMonthFilterActive,
   selectedMonth,
@@ -155,6 +157,13 @@ export function useFeedItemsPipeline({
     return activeAdapter.adaptNotes(notes, undefined, '');
   }, [activeAdapter, notes]);
 
+  const effectiveFeedSlugs = useMemo(() => {
+    if (Array.isArray(selectedFeedSlugs) && selectedFeedSlugs.length > 0) {
+      return selectedFeedSlugs;
+    }
+    return selectedFeedSlug ? [selectedFeedSlug] : [];
+  }, [selectedFeedSlugs, selectedFeedSlug]);
+
   // Active channel periods for rail & mobile carousel
   const activeChannelPeriods = useMemo(() => {
     // If viewing a scoped or custom source tab (not global 'all'), scope periods to the notes in this tab
@@ -164,11 +173,13 @@ export function useFeedItemsPipeline({
       ? allPeriods.filter((p) => sourceNoteIds.has(p.rawNote?.id || p.id))
       : allPeriods;
 
-    if (selectedFeedSlug) {
-      return basePeriods.filter(
-        (p) =>
-          p.feedSlug === selectedFeedSlug ||
-          (p.rawNote.folderPath && p.rawNote.folderPath.toLowerCase().includes(selectedFeedSlug.toLowerCase()))
+    if (effectiveFeedSlugs.length > 0) {
+      return basePeriods.filter((p) =>
+        effectiveFeedSlugs.some(
+          (slug) =>
+            p.feedSlug === slug ||
+            (p.rawNote.folderPath && p.rawNote.folderPath.toLowerCase().includes(slug.toLowerCase()))
+        )
       );
     }
 
@@ -178,7 +189,7 @@ export function useFeedItemsPipeline({
         (p.scope === 'global' || p.isPromoted) &&
         (p.status === 'active' || p.status === 'upcoming')
     );
-  }, [allPeriods, selectedFeedSlug, streamSource, allSourceItems]);
+  }, [allPeriods, effectiveFeedSlugs, streamSource, allSourceItems]);
 
   // Periods specifically promoted/broadcasted to the bus
   const promotedPeriods = useMemo(() => {
@@ -200,10 +211,25 @@ export function useFeedItemsPipeline({
 
   // Filtered feed items (search query + optional month filter + period + horizon)
   const feedItems: UnifiedFeedItem[] = useMemo(() => {
-    let items =
-      !selectedFeedSlug && !deferredSearchQuery.trim()
-        ? allSourceItems
-        : activeAdapter.adaptNotes(notes, selectedFeedSlug, deferredSearchQuery);
+    let items: UnifiedFeedItem[];
+    if (effectiveFeedSlugs.length === 0 && !deferredSearchQuery.trim()) {
+      items = allSourceItems;
+    } else if (effectiveFeedSlugs.length <= 1) {
+      items = activeAdapter.adaptNotes(notes, effectiveFeedSlugs[0], deferredSearchQuery);
+    } else {
+      const mergedById = new Map<string, UnifiedFeedItem>();
+      for (const slug of effectiveFeedSlugs) {
+        const chunk = activeAdapter.adaptNotes(notes, slug, deferredSearchQuery);
+        for (const item of chunk) {
+          if (!mergedById.has(item.id)) {
+            mergedById.set(item.id, item);
+          }
+        }
+      }
+      items = Array.from(mergedById.values()).sort(
+        (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+      );
+    }
 
     if (isMonthFilterActive) {
       items = items.filter((item: UnifiedFeedItem) => {
@@ -237,7 +263,7 @@ export function useFeedItemsPipeline({
     activeAdapter,
     notes,
     allSourceItems,
-    selectedFeedSlug,
+    effectiveFeedSlugs,
     deferredSearchQuery,
     isMonthFilterActive,
     selectedMonth,
@@ -255,12 +281,14 @@ export function useFeedItemsPipeline({
   const consecutiveEmptyFetchesRef = useRef<number>(0);
   const prevFeedItemsCountRef = useRef<number>(feedItems.length);
 
+  const selectedSlugsKey = effectiveFeedSlugs.join(',');
+
   useEffect(() => {
     setVisibleCount(BATCH_SIZE);
     consecutiveEmptyFetchesRef.current = 0;
   }, [
     streamSource,
-    selectedFeedSlug,
+    selectedSlugsKey,
     deferredSearchQuery,
     isMonthFilterActive,
     selectedMonth,

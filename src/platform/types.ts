@@ -9,7 +9,7 @@ export interface RuntimeCapabilities {
   driveSync: boolean;
 }
 
-export type RuntimeKind = 'web' | 'tauri-mobile' | 'tauri-desktop';
+export type RuntimeKind = 'web' | 'capacitor-mobile' | 'tauri-mobile' | 'tauri-desktop';
 
 export interface RuntimeInfo {
   kind: RuntimeKind;

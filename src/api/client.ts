@@ -17,11 +17,55 @@ import {
   resolveClientApiBaseUrl,
 } from '@lenta/shared';
 import { FeedAppRuntimeMode, resolveFeedAppMode } from '../utils/appMode';
+import {
+  FeedNetworkMode,
+  isMobileShellRuntime,
+  loadFeedCustomUrls,
+  loadFeedNetworkMode,
+  normalizeFeedApiUrl,
+  notifyEndpointChanged,
+  resolveMobileApiBaseUrl,
+  saveFeedCustomUrls,
+  saveFeedNetworkMode,
+  FeedCustomUrlsMap,
+} from '../platform/mobileEndpoint';
 
-const API_BASE_URL = resolveClientApiBaseUrl(
-  import.meta.env.VITE_API_URL,
-  import.meta.env.PROD,
-);
+function resolveInitialApiBaseUrl(): string {
+  if (isMobileShellRuntime()) {
+    return resolveMobileApiBaseUrl(loadFeedNetworkMode(), loadFeedCustomUrls());
+  }
+  return resolveClientApiBaseUrl(
+    import.meta.env.VITE_API_URL,
+    import.meta.env.PROD,
+  );
+}
+
+let activeApiBaseUrl = resolveInitialApiBaseUrl();
+
+export function getApiBaseUrl(): string {
+  return activeApiBaseUrl;
+}
+
+export function setApiBaseUrl(nextUrl: string, mode: FeedNetworkMode = loadFeedNetworkMode()): string {
+  const normalized = normalizeFeedApiUrl(nextUrl);
+  activeApiBaseUrl = normalized;
+  apiClient.defaults.baseURL = normalized;
+  notifyEndpointChanged(normalized, mode);
+  return normalized;
+}
+
+export function applyMobileNetworkConfig(
+  mode: FeedNetworkMode,
+  customUrls?: FeedCustomUrlsMap,
+): string {
+  saveFeedNetworkMode(mode);
+  const nextCustom = customUrls ?? loadFeedCustomUrls();
+  if (customUrls) {
+    saveFeedCustomUrls(customUrls);
+  }
+  const resolved = resolveMobileApiBaseUrl(mode, nextCustom);
+  return setApiBaseUrl(resolved, mode);
+}
 
 export const DEFAULT_ADMIN_TOKEN =
   import.meta.env.VITE_ADMIN_TOKEN || 'lenta_adm_master_permanent_7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c';
@@ -86,7 +130,7 @@ export function resolveFeedMediaUrl(url: string): string {
 }
 
 export const apiClient = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: activeApiBaseUrl,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -125,14 +169,14 @@ export const resolveMediaUrl = (url?: string | null): string => {
     const uploadIdx = url.indexOf('/uploads/');
     if (uploadIdx !== -1) {
       const relativeUpload = url.slice(uploadIdx);
-      const base = API_BASE_URL || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3002');
+      const base = activeApiBaseUrl || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3002');
       return `${base.replace(/\/$/, '')}${relativeUpload}`;
     }
   }
   if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:') || url.startsWith('blob:')) {
     return url;
   }
-  const base = API_BASE_URL || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3002');
+  const base = activeApiBaseUrl || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3002');
   return `${base.replace(/\/$/, '')}${url.startsWith('/') ? url : `/${url}`}`;
 };
 

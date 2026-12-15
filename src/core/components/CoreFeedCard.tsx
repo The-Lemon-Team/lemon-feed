@@ -142,18 +142,18 @@ function CoreFeedCardInner<TEntry extends FeedEntry<any> = FeedEntry>({
   return (
     <article
       onClick={() => onOpenDetail?.(entry)}
-      className={`relative rounded-2xl border bg-white dark:bg-[#17212b] shadow-[0_1px_3px_0_rgba(15,23,42,0.08),0_1px_2px_-1px_rgba(15,23,42,0.05)] hover:shadow-md p-4 sm:p-5 select-none cursor-pointer transition-[border-color,box-shadow] duration-150 animate-fade-in group max-w-full z-0 ${
+      className={`relative rounded-none sm:rounded-2xl border-0 border-b sm:border bg-white dark:bg-[#17212b] sm:shadow-[0_1px_3px_0_rgba(15,23,42,0.08),0_1px_2px_-1px_rgba(15,23,42,0.05)] sm:hover:shadow-md px-3 py-3 sm:p-5 select-none cursor-pointer transition-[border-color,box-shadow] duration-150 animate-fade-in group max-w-full z-0 ${
         isSelected
-          ? 'border-[#2481cc] ring-2 ring-[#2481cc]/25 dark:border-[#3390ec]'
-          : 'border-slate-300/90 dark:border-white/[0.08] hover:border-[#2481cc]/60 dark:hover:border-[#3390ec]/50'
+          ? 'border-[#2481cc] ring-1 sm:ring-2 ring-[#2481cc]/25 dark:border-[#3390ec]'
+          : 'border-slate-200/90 sm:border-slate-300/90 dark:border-white/[0.08] sm:hover:border-[#2481cc]/60 sm:dark:hover:border-[#3390ec]/50'
       }`}
     >
       {/* Optional scenario top bar (e.g. staging moderation or watchers status) */}
       {slots?.renderTopBar?.(entry)}
 
       {/* 1. Card Header */}
-      <div className="flex items-center justify-between gap-2 mb-2.5">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-start justify-between gap-2 mb-2 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
           {selectable && onToggleSelect && (
             <input
               type="checkbox"
@@ -211,11 +211,12 @@ function CoreFeedCardInner<TEntry extends FeedEntry<any> = FeedEntry>({
         </div>
 
         {/* Category badge, generic entry badges, scenario header actions & external link */}
-        <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 max-w-[48%] sm:max-w-[56%] flex-wrap justify-end">
           {entry.category.label.trim().toLowerCase() !== 'private' &&
             entry.category.label.trim().toLowerCase() !== 'public' && (
               <span
-                className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${entry.category.colorClass}`}
+                title={entry.category.label}
+                className={`text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full border truncate max-w-[130px] sm:max-w-[210px] ${entry.category.colorClass}`}
               >
                 {entry.category.emoji} {entry.category.label}
               </span>

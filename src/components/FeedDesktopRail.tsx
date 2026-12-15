@@ -7,9 +7,14 @@ import {
   Sparkles,
   Tag,
   Plus,
+  Folder,
+  FolderPlus,
+  Save,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { FeedSourceMode, UnifiedFeedTab } from '../adapters/feeds/types';
 import { FeedModeOption, resolveStreamPrivacy } from './toolbar/types';
+import { ChannelPreset } from '../utils/channelPresets';
 import { LemonLogo } from './LemonLogo';
 import { PeriodItem } from '../utils/periods';
 import { FeedActivitiesRailSection } from './activities/FeedActivitiesRailSection';
@@ -24,8 +29,15 @@ export interface FeedDesktopRailProps {
   activeFeed: UnifiedFeedTab | null;
   tabs: UnifiedFeedTab[];
   selectedFeedSlug?: string;
+  selectedFeedSlugs?: string[];
   onSelectFeed: (slug?: string) => void;
   totalCount: number;
+  channelPresets?: ChannelPreset[];
+  activeChannelPreset?: ChannelPreset | null;
+  isChannelPresetDirty?: boolean;
+  onSelectChannelPreset?: (presetId: string) => void;
+  onResaveActivePreset?: () => void;
+  onOpenPresetsSheet?: (mode?: 'browse' | 'save') => void;
   availableTags?: string[];
   onSelectTag?: (tag: string) => void;
   onOpenLemonSeasons?: () => void;
@@ -46,8 +58,15 @@ export const FeedDesktopRail: React.FC<FeedDesktopRailProps> = ({
   activeFeed,
   tabs,
   selectedFeedSlug,
+  selectedFeedSlugs = [],
   onSelectFeed,
   totalCount,
+  channelPresets = [],
+  activeChannelPreset = null,
+  isChannelPresetDirty = false,
+  onSelectChannelPreset,
+  onResaveActivePreset,
+  onOpenPresetsSheet,
   availableTags = [],
   onSelectTag,
   onOpenLemonSeasons,
@@ -79,8 +98,13 @@ export const FeedDesktopRail: React.FC<FeedDesktopRailProps> = ({
     }
   }, [selectedFeedSlug, tabs]);
 
+  const isMultiSelected = selectedFeedSlugs.length > 1;
   const headerCategory = activeFeed
     ? activeFeed.category
+    : activeChannelPreset
+    ? 'Папка-пресет'
+    : isMultiSelected
+    ? 'Выборка каналов'
     : isAll
     ? 'Все потоки'
     : activeMode?.label
@@ -101,6 +125,10 @@ export const FeedDesktopRail: React.FC<FeedDesktopRailProps> = ({
 
   const headerEmoji = activeFeed
     ? activeFeed.emoji
+    : activeChannelPreset
+    ? activeChannelPreset.emoji
+    : isMultiSelected
+    ? '📂'
     : isAll
     ? '🌐'
     : activeMode?.emoji
@@ -121,6 +149,10 @@ export const FeedDesktopRail: React.FC<FeedDesktopRailProps> = ({
 
   const headerTitle = activeFeed
     ? activeFeed.title
+    : activeChannelPreset
+    ? activeChannelPreset.name
+    : isMultiSelected
+    ? `Выбрано каналов: ${selectedFeedSlugs.length}`
     : isAll
     ? 'Все ленты и события'
     : activeMode?.label
@@ -141,6 +173,12 @@ export const FeedDesktopRail: React.FC<FeedDesktopRailProps> = ({
 
   const headerDescription = activeFeed
     ? activeFeed.description
+    : activeChannelPreset
+    ? isChannelPresetDirty
+      ? `Фильтр папки изменён (${selectedFeedSlugs.length} кан.) — можно пересохранить`
+      : `Сохранённый фильтр каналов (${activeChannelPreset.feedSlugs.length} кан.)`
+    : isMultiSelected
+    ? `Поток объединён по ${selectedFeedSlugs.length} выбранным каналам — можно сохранить как пресет`
     : isAll
     ? 'Сквозной хронологический поток всех публикаций, новостей, дневников и дат'
     : activeMode?.description
@@ -385,6 +423,82 @@ export const FeedDesktopRail: React.FC<FeedDesktopRailProps> = ({
         />
       )}
 
+      {/* 2.5 Channel Presets (Saved Feed Filter Folders) */}
+      {onOpenPresetsSheet && onSelectChannelPreset && (
+        <div className="p-4 rounded-2xl bg-white/95 dark:bg-[#18222d]/95 border border-slate-300/90 dark:border-white/[0.08] shadow-soft space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
+              <Folder className="w-3 h-3 text-indigo-500" />
+              <span>Пресеты каналов</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => onOpenPresetsSheet('browse')}
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[10px] font-semibold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/10 transition-colors cursor-pointer"
+              title="Настроить папки-пресеты и мультивыбор каналов"
+            >
+              <SlidersHorizontal className="w-3 h-3" />
+              <span>Настроить</span>
+            </button>
+          </div>
+
+          {channelPresets.length === 0 ? (
+            <button
+              type="button"
+              onClick={() => onOpenPresetsSheet(selectedFeedSlugs.length > 0 ? 'save' : 'browse')}
+              className="w-full flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl border border-dashed border-indigo-400/40 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/10 transition-colors text-xs font-medium cursor-pointer"
+            >
+              <FolderPlus className="w-3.5 h-3.5" />
+              <span>
+                {selectedFeedSlugs.length > 0
+                  ? 'Сохранить текущий фильтр'
+                  : 'Создать список каналов'}
+              </span>
+            </button>
+          ) : (
+            <div className="space-y-1">
+              {channelPresets.map((preset) => {
+                const isActive = activeChannelPreset?.id === preset.id;
+                const isDirty = isActive && isChannelPresetDirty;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => onSelectChannelPreset(preset.id)}
+                    className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl transition-colors text-left font-medium cursor-pointer ${
+                      isActive
+                        ? isDirty
+                          ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/40 font-semibold'
+                          : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-200 border border-indigo-500/35 font-semibold'
+                        : 'hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-slate-300 border border-transparent'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <SymbolIcon icon={preset.emoji} fallback="📁" className="text-xs shrink-0" />
+                      <span className="truncate">{preset.name}</span>
+                    </div>
+                    <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 opacity-85 shrink-0">
+                      {preset.feedSlugs.length}
+                    </span>
+                  </button>
+                );
+              })}
+
+              {activeChannelPreset && isChannelPresetDirty && onResaveActivePreset && (
+                <button
+                  type="button"
+                  onClick={onResaveActivePreset}
+                  className="w-full mt-1.5 flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-bold transition-colors cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>Пересохранить «{activeChannelPreset.name}»</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* 3. Folders Widget */}
       <div className="p-4 rounded-2xl bg-white/95 dark:bg-[#18222d]/95 border border-slate-300/90 dark:border-white/[0.08] shadow-soft space-y-2.5">
         <div className="flex items-center justify-between">
@@ -414,7 +528,7 @@ export const FeedDesktopRail: React.FC<FeedDesktopRailProps> = ({
             type="button"
             onClick={() => onSelectFeed(undefined)}
             className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl transition-colors duration-150 text-left font-medium ${
-              !selectedFeedSlug
+              !selectedFeedSlug && selectedFeedSlugs.length === 0
                 ? 'bg-[#2481cc]/10 text-[#2481cc] dark:text-[#64b5f6] font-semibold border border-[#2481cc]/25'
                 : 'hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-slate-300 border border-transparent'
             }`}
@@ -429,21 +543,29 @@ export const FeedDesktopRail: React.FC<FeedDesktopRailProps> = ({
           </button>
 
           {tabs.map((tab) => {
-            const isSelected =
-              selectedFeedSlug === tab.slug ||
-              slugsMatch(selectedFeedSlug, tab.slug) ||
-              (tab.slug === 'spark-changelogsfeed' && (selectedFeedSlug === 'changelogs' || selectedFeedSlug === 'changelog')) ||
-              (tab.slug === 'spark-notebooklmai' && (selectedFeedSlug === 'notebooklm' || selectedFeedSlug === 'notebooklmai')) ||
-              Boolean(
-                tab.subtopics &&
-                  tab.subtopics.some(
-                    (s) =>
-                      s.slug === selectedFeedSlug ||
-                      slugsMatch(s.slug, selectedFeedSlug) ||
-                      s.subfolder === selectedFeedSlug ||
-                      (s.subfolder && selectedFeedSlug?.endsWith(`-${s.subfolder}`))
-                  )
-              );
+            const effectiveSlugs =
+              selectedFeedSlugs.length > 0
+                ? selectedFeedSlugs
+                : selectedFeedSlug
+                ? [selectedFeedSlug]
+                : [];
+            const isSelected = effectiveSlugs.some(
+              (target) =>
+                target === tab.slug ||
+                slugsMatch(target, tab.slug) ||
+                (tab.slug === 'spark-changelogsfeed' && (target === 'changelogs' || target === 'changelog')) ||
+                (tab.slug === 'spark-notebooklmai' && (target === 'notebooklm' || target === 'notebooklmai')) ||
+                Boolean(
+                  tab.subtopics &&
+                    tab.subtopics.some(
+                      (s) =>
+                        s.slug === target ||
+                        slugsMatch(s.slug, target) ||
+                        s.subfolder === target ||
+                        (s.subfolder && target.endsWith(`-${s.subfolder}`))
+                    )
+                )
+            );
             return (
               <button
                 key={tab.id}

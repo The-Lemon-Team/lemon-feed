@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { apiClient, getFeedAppMode, getFeedAuthToken } from '../api/client';
+import { subscribeEndpointChange } from '../platform/mobileEndpoint';
 
 export interface LiveNoteEvent {
   id: string;
@@ -45,6 +46,13 @@ export function useFeedLiveEvents() {
   const queryClient = useQueryClient();
   const [events, setEvents] = useState<LiveNoteEvent[]>([]);
   const [isConnected, setIsConnected] = useState(false);
+  const [endpointVersion, setEndpointVersion] = useState(0);
+
+  useEffect(() => {
+    return subscribeEndpointChange(() => {
+      setEndpointVersion((v) => v + 1);
+    });
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -108,7 +116,7 @@ export function useFeedLiveEvents() {
         eventSource.close();
       }
     };
-  }, []);
+  }, [endpointVersion]);
 
   // Group events by channel / feed
   const groupedChannels: ChannelUpdateGroup[] = useMemo(() => {

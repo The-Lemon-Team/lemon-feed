@@ -1,3 +1,4 @@
+import { getMobilePlatform, isCapacitorNative } from '@lemon/mobile-shell';
 import { invokeNative, isTauriRuntime } from './native';
 import { RuntimeCapabilities, RuntimeInfo } from './types';
 
@@ -6,6 +7,13 @@ const WEB_CAPABILITIES: RuntimeCapabilities = { localDb: false, lanSync: false, 
 let cached: Promise<RuntimeInfo> | null = null;
 
 async function detect(): Promise<RuntimeInfo> {
+  if (isCapacitorNative()) {
+    return {
+      kind: 'capacitor-mobile',
+      os: getMobilePlatform(),
+      capabilities: { localDb: false, lanSync: true, driveSync: false },
+    };
+  }
   if (!isTauriRuntime()) {
     return { kind: 'web', os: 'web', capabilities: WEB_CAPABILITIES };
   }

@@ -177,9 +177,23 @@ export interface FeedToolbarProps {
 
   tabs: UnifiedFeedTab[];
   activeFeedSlug?: string;
+  selectedFeedSlugs?: string[];
   isAllSelected: boolean;
   onSelectFeed: (slug?: string) => void;
+  onToggleFeedSlug?: (slug: string) => void;
   totalCount: number;
+
+  // Channel Presets (Saved Feed Filter Folders)
+  channelPresets?: import('../../utils/channelPresets').ChannelPreset[];
+  activeChannelPreset?: import('../../utils/channelPresets').ChannelPreset | null;
+  isChannelPresetDirty?: boolean;
+  lastSavedPresetId?: string | null;
+  isMultiSelectMode?: boolean;
+  onToggleMultiSelectMode?: () => void;
+  onSelectChannelPreset?: (presetId: string) => void;
+  onResaveActivePreset?: () => void;
+  onRevertActivePreset?: () => void;
+  onOpenPresetsSheet?: (mode?: 'browse' | 'save') => void;
 
   searchQuery: string;
   onSearchChange: (q: string) => void;
@@ -206,6 +220,11 @@ export interface FeedToolbarProps {
   onNavigateToTimeline?: () => void;
   onOpenFeedBus?: () => void;
   onOpenWatchers?: () => void;
+  onOpenMobileSettings?: (tab?: 'network' | 'share') => void;
+  mobileNetworkLabel?: string;
+  sharePendingCount?: number;
+  isMobileFiltersOpen?: boolean;
+  onToggleMobileFilters?: () => void;
 
   layoutMode?: 'split' | 'stream';
   onToggleLayoutMode?: () => void;

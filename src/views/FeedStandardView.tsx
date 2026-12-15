@@ -1,8 +1,21 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import dayjs from 'dayjs';
 import { useQueryClient } from '@tanstack/react-query';
-import { FeedAccountInfo, feedApi, setFeedAuthToken } from '../api/client';
+import { dismissKeyboard, registerBackHandler, syncStatusBar } from '@lemon/mobile-shell';
+import { FeedAccountInfo, applyMobileNetworkConfig, feedApi, setFeedAuthToken } from '../api/client';
 import { AccountAccessModal } from '../components/AccountAccessModal';
+import { MobileSettingsSheet } from '../components/mobile/MobileSettingsSheet';
+import { ShareIntakeOverlay } from '../components/mobile/ShareIntakeOverlay';
+import { useIncomingShareTarget } from '../hooks/useIncomingShareTarget';
+import {
+  FEED_NETWORK_PRESETS,
+  FeedNetworkMode,
+  autoSelectReachableMode,
+  isMobileShellRuntime,
+  loadFeedCustomUrls,
+  loadFeedNetworkMode,
+  subscribeEndpointChange,
+} from '../platform/mobileEndpoint';
 import { useFeedRouter } from '../utils/feedRouter';
 import { useFeedAuthSync } from '../hooks/useFeedAuthSync';
 import { useFeedAppModeSync } from '../hooks/useFeedAppModeSync';
@@ -18,6 +31,8 @@ import { FeedStreamView } from '../components/FeedStreamView';
 import { FeedDesktopRail } from '../components/FeedDesktopRail';
 import { FeedModals } from '../components/FeedModals';
 import { FeedOverlaysCluster } from '../components/FeedOverlaysCluster';
+import { FeedChannelPresetsSheet } from '../components/presets/FeedChannelPresetsSheet';
+import { useFeedChannelPresets } from '../hooks/useFeedChannelPresets';
 import { useFeedLiveEvents } from '../hooks/useFeedLiveEvents';
 import { navigateToHostCalendar, navigateToHostTimeline } from '../utils/hostNavigation';
 import { FeedSourceMode } from '../adapters/feeds/types';
@@ -40,15 +55,18 @@ export const FeedStandardView: React.FC<FeedStandardViewProps> = ({
   const {
     streamSource,
     selectedFeedSlug,
+    selectedFeedSlugs,
     layoutMode,
     isEmbed,
     noteId,
     setStreamSource,
     setSelectedFeedSlug,
+    setSelectedFeedSlugs,
     toggleLayoutMode,
     openNote,
     closeNote,
     navigateTo,
+    navigateWithFeeds,
   } = useFeedRouter();
 
   // Synchronize authentication token and session from parent host via postMessage
@@ -123,6 +141,7 @@ export const FeedStandardView: React.FC<FeedStandardViewProps> = ({
     notesPrivacy,
     streamSource,
     selectedFeedSlug,
+    selectedFeedSlugs,
     search: deferredSearchQuery,
     startDateFrom,
     startDateTo,
@@ -165,6 +184,7 @@ export const FeedStandardView: React.FC<FeedStandardViewProps> = ({
     streamSource,
     setStreamSource,
     selectedFeedSlug,
+    selectedFeedSlugs,
     setSelectedFeedSlug,
     isPublicMode,
     appMode,
@@ -187,8 +207,80 @@ export const FeedStandardView: React.FC<FeedStandardViewProps> = ({
     [handleSetNotesPrivacy, setStreamSource]
   );
 
-  // Mobile navigation active tab
+  // Mobile navigation active tab & collapsible search/filter bar
   const [activeMobileNav, setActiveMobileNav] = useState<'stream' | 'categories' | 'search'>('stream');
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+  const [presetsSheetMode, setPresetsSheetMode] = useState<'browse' | 'save' | null>(null);
+
+  // Channel Presets (Saved Feed Filter Folders + Multi-Select + Re-Save)
+  const {
+    presets: channelPresets,
+    activePreset: activeChannelPreset,
+    isPresetDirty: isChannelPresetDirty,
+    lastSavedPresetId,
+    isMultiSelectMode,
+    toggleMultiSelectMode,
+    handleSelectPreset,
+    handleToggleFeedSlug,
+    handleApplyFeedSlugs,
+    handleCreatePreset,
+    handleResavePreset,
+    handleDeletePreset,
+    handleRevertActivePreset,
+    handleClearSelection,
+  } = useFeedChannelPresets({
+    streamSource,
+    selectedFeedSlugs,
+    setSelectedFeedSlugs,
+    setStreamSource,
+    onNavigateWithFeeds: navigateWithFeeds,
+    onAfterApply: () => setActiveMobileNav('stream'),
+  });
+
+  const handleSelectFeedWithPresets = useCallback(
+    (slug?: string) => {
+      if (!slug || slug === 'all' || slug === 'general') {
+        handleClearSelection();
+        setActiveMobileNav('stream');
+        if (searchQuery) setSearchQuery('');
+        return;
+      }
+      handleSelectFeed(slug);
+    },
+    [handleClearSelection, handleSelectFeed, searchQuery, setSearchQuery]
+  );
+
+  const handleResaveActiveChannelPreset = useCallback(() => {
+    if (!activeChannelPreset) return;
+    handleResavePreset(activeChannelPreset.id, selectedFeedSlugs);
+  }, [activeChannelPreset, handleResavePreset, selectedFeedSlugs]);
+
+  // Mobile Shell (Tauri Android) network mode & incoming Share Intent intake
+  const isMobileShell = useMemo(() => isMobileShellRuntime(), []);
+  const [mobileNetworkMode, setMobileNetworkMode] = useState<FeedNetworkMode>(() =>
+    loadFeedNetworkMode(),
+  );
+  const [mobileSettingsTab, setMobileSettingsTab] = useState<'network' | 'share' | null>(null);
+
+  const {
+    streams: shareStreams,
+    shareConfig,
+    updateShareConfig,
+    intake: shareIntake,
+    dismissIntake: dismissShareIntake,
+    saveShareNow,
+    moveSavedNoteToTarget,
+    isMovingNote,
+    pendingQueue: sharePendingQueue,
+    retryPendingQueue,
+    removeFromPendingQueue,
+    triggerManualShareTest,
+  } = useIncomingShareTarget({
+    allFeeds,
+    onNoteCreated: () => {
+      refetch();
+    },
+  });
 
   // Multi-account & agent private contour state
   const queryClient = useQueryClient();
@@ -207,6 +299,82 @@ export const FeedStandardView: React.FC<FeedStandardViewProps> = ({
   useEffect(() => {
     void refreshAccountInfo();
   }, [refreshAccountInfo]);
+
+  // Keep mobile network badge in sync & auto-select reachable LAN/Tailscale on mobile shell start
+  useEffect(() => {
+    const unsub = subscribeEndpointChange((_url, mode) => {
+      setMobileNetworkMode(mode);
+    });
+    if (isMobileShell) {
+      const initialMode = loadFeedNetworkMode();
+      const customUrls = loadFeedCustomUrls();
+      void autoSelectReachableMode(initialMode, customUrls).then((res) => {
+        if (res.mode !== initialMode && res.probe.ok) {
+          applyMobileNetworkConfig(res.mode, customUrls);
+          void refreshAccountInfo();
+          void queryClient.invalidateQueries();
+          refetch();
+        }
+      });
+    }
+    return unsub;
+  }, [isMobileShell, queryClient, refetch, refreshAccountInfo]);
+
+  // Sync Capacitor StatusBar color with theme
+  useEffect(() => {
+    void syncStatusBar({
+      theme: isDarkMode ? 'dark' : 'light',
+      backgroundColor: isDarkMode ? '#0e1621' : '#f4f6f9',
+    });
+  }, [isDarkMode]);
+
+  // Native Android hardware back button handling via @lemon/mobile-shell
+  useEffect(() => {
+    if (!isMobileShell) return;
+    return registerBackHandler(() => {
+      if (shareIntake) {
+        dismissShareIntake();
+        return true;
+      }
+      if (mobileSettingsTab) {
+        setMobileSettingsTab(null);
+        return true;
+      }
+      if (presetsSheetMode !== null) {
+        setPresetsSheetMode(null);
+        return true;
+      }
+      if (isAccountModalOpen) {
+        setIsAccountModalOpen(false);
+        return true;
+      }
+      if (noteId) {
+        closeNote();
+        return true;
+      }
+      if (isMobileFiltersOpen) {
+        setIsMobileFiltersOpen(false);
+        void dismissKeyboard();
+        return true;
+      }
+      if (activeMobileNav !== 'stream') {
+        setActiveMobileNav('stream');
+        return true;
+      }
+      return false;
+    }, 50);
+  }, [
+    isMobileShell,
+    shareIntake,
+    dismissShareIntake,
+    mobileSettingsTab,
+    presetsSheetMode,
+    isAccountModalOpen,
+    noteId,
+    closeNote,
+    isMobileFiltersOpen,
+    activeMobileNav,
+  ]);
 
   const handleApplyAccountToken = useCallback(
     async (token: string) => {
@@ -243,6 +411,7 @@ export const FeedStandardView: React.FC<FeedStandardViewProps> = ({
     refetch,
     streamSource,
     selectedFeedSlug,
+    selectedFeedSlugs,
     deferredSearchQuery,
     isMonthFilterActive,
     selectedMonth,
@@ -259,11 +428,11 @@ export const FeedStandardView: React.FC<FeedStandardViewProps> = ({
 
   const totalCount = useMemo(() => {
     const tabsSum = activeTabs.reduce((sum, t) => sum + (t.count || 0), 0);
-    if (!selectedFeedSlug) {
+    if (selectedFeedSlugs.length === 0) {
       return Math.max(tabsSum, totalNotesCount, pipelineTotalCount);
     }
     return Math.max(tabsSum, pipelineTotalCount);
-  }, [selectedFeedSlug, activeTabs, totalNotesCount, pipelineTotalCount]);
+  }, [selectedFeedSlugs.length, activeTabs, totalNotesCount, pipelineTotalCount]);
 
   // Modals & Moderation State
   const {
@@ -447,16 +616,28 @@ export const FeedStandardView: React.FC<FeedStandardViewProps> = ({
       }`}
     >
       <CoreCubesBackground variant="feed" />
-      <main className="relative z-10 flex-1 max-w-5xl xl:max-w-6xl mx-auto w-full min-w-0 px-3 py-4 sm:px-5 sm:py-5 space-y-4">
+      <main className="relative z-10 flex-1 max-w-5xl xl:max-w-6xl mx-auto w-full min-w-0 px-0 pt-[var(--sat)] pb-2 sm:px-5 sm:py-5 space-y-0 sm:space-y-4">
         {/* Unified Top Toolbar */}
         <FeedToolbar
           streamSource={streamSource}
           onSetStreamSource={handleSelectSource}
           tabs={activeTabs}
           activeFeedSlug={selectedFeedSlug}
-          isAllSelected={!selectedFeedSlug}
-          onSelectFeed={handleSelectFeed}
+          selectedFeedSlugs={selectedFeedSlugs}
+          isAllSelected={selectedFeedSlugs.length === 0}
+          onSelectFeed={handleSelectFeedWithPresets}
+          onToggleFeedSlug={handleToggleFeedSlug}
           totalCount={totalCount}
+          channelPresets={channelPresets}
+          activeChannelPreset={activeChannelPreset}
+          isChannelPresetDirty={isChannelPresetDirty}
+          lastSavedPresetId={lastSavedPresetId}
+          isMultiSelectMode={isMultiSelectMode}
+          onToggleMultiSelectMode={toggleMultiSelectMode}
+          onSelectChannelPreset={handleSelectPreset}
+          onResaveActivePreset={handleResaveActiveChannelPreset}
+          onRevertActivePreset={handleRevertActivePreset}
+          onOpenPresetsSheet={(mode = 'browse') => setPresetsSheetMode(mode)}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           selectedMonth={selectedMonth}
@@ -478,6 +659,11 @@ export const FeedStandardView: React.FC<FeedStandardViewProps> = ({
           onNavigateToTimeline={() => navigateToHostTimeline(isEmbed)}
           onOpenFeedBus={onOpenFeedBus}
           onOpenWatchers={onOpenWatchers || (() => handleSelectSource('watchers'))}
+          onOpenMobileSettings={(tab = 'share') => setMobileSettingsTab(tab)}
+          mobileNetworkLabel={isMobileShell ? FEED_NETWORK_PRESETS[mobileNetworkMode].shortLabel : undefined}
+          sharePendingCount={sharePendingQueue.length}
+          isMobileFiltersOpen={isMobileFiltersOpen}
+          onToggleMobileFilters={() => setIsMobileFiltersOpen((prev) => !prev)}
           onCreateNote={!isPublicOnly ? handleOpenCreateNote : undefined}
           layoutMode={layoutMode}
           onToggleLayoutMode={toggleLayoutMode}
@@ -577,8 +763,15 @@ export const FeedStandardView: React.FC<FeedStandardViewProps> = ({
               activeFeed={activeTabObj}
               tabs={activeTabs}
               selectedFeedSlug={selectedFeedSlug}
-              onSelectFeed={handleSelectFeed}
+              selectedFeedSlugs={selectedFeedSlugs}
+              onSelectFeed={handleSelectFeedWithPresets}
               totalCount={totalCount}
+              channelPresets={channelPresets}
+              activeChannelPreset={activeChannelPreset}
+              isChannelPresetDirty={isChannelPresetDirty}
+              onSelectChannelPreset={handleSelectPreset}
+              onResaveActivePreset={handleResaveActiveChannelPreset}
+              onOpenPresetsSheet={(mode = 'browse') => setPresetsSheetMode(mode)}
               availableTags={availableTags}
               onSelectTag={handleSelectTag}
               onOpenLemonSeasons={handleOpenLemonSeasons}
@@ -646,13 +839,35 @@ export const FeedStandardView: React.FC<FeedStandardViewProps> = ({
         onSelectMobileNav={(tab) => {
           if (tab === 'search') {
             setActiveMobileNav('stream');
+            setIsMobileFiltersOpen(true);
+            if (streamSource === 'watchers') {
+              handleSelectSource('all');
+            }
+            if (typeof window !== 'undefined') {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              setTimeout(() => {
+                const input = document.getElementById('feed-search-input');
+                if (input instanceof HTMLInputElement) {
+                  input.focus();
+                }
+              }, 120);
+            }
+          } else if (tab === 'stream') {
+            setActiveMobileNav('stream');
+            if (streamSource === 'watchers') {
+              handleSelectSource('all');
+            }
+            if (typeof window !== 'undefined') {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
           } else {
             setActiveMobileNav(tab);
           }
         }}
         activeTabs={activeTabs}
         selectedFeedSlug={selectedFeedSlug}
-        onSelectFeed={handleSelectFeed}
+        selectedFeedSlugs={selectedFeedSlugs}
+        onSelectFeed={handleSelectFeedWithPresets}
         totalCount={totalCount}
         onAddFeed={!isPublicOnly ? handleOpenAddFeed : undefined}
         isPublicMode={isPublicMode}
@@ -663,7 +878,29 @@ export const FeedStandardView: React.FC<FeedStandardViewProps> = ({
         selectedPeriodId={selectedPeriodId}
         onSelectPeriod={handleSelectPeriod}
         onOpenNoteById={handleOpenNoteById}
-        disableEscClose={isAnyModalOpen || isAccountModalOpen}
+        disableEscClose={isAnyModalOpen || isAccountModalOpen || presetsSheetMode !== null}
+        channelPresets={channelPresets}
+        activeChannelPreset={activeChannelPreset}
+        isChannelPresetDirty={isChannelPresetDirty}
+        onSelectChannelPreset={handleSelectPreset}
+        onResaveActivePreset={handleResaveActiveChannelPreset}
+        onOpenPresetsSheet={(mode = 'browse') => setPresetsSheetMode(mode)}
+      />
+
+      <FeedChannelPresetsSheet
+        isOpen={presetsSheetMode !== null}
+        initialMode={presetsSheetMode || 'browse'}
+        onClose={() => setPresetsSheetMode(null)}
+        presets={channelPresets}
+        activePreset={activeChannelPreset}
+        selectedFeedSlugs={selectedFeedSlugs}
+        activeTabs={activeTabs}
+        allAvailableFeeds={allAvailableFeeds}
+        isPublicMode={isPublicMode}
+        onApplySlugs={handleApplyFeedSlugs}
+        onCreatePreset={(input) => handleCreatePreset(input)}
+        onResavePreset={(presetId, newSlugs, patch) => handleResavePreset(presetId, newSlugs, patch)}
+        onDeletePreset={handleDeletePreset}
       />
 
       <AccountAccessModal
@@ -671,6 +908,48 @@ export const FeedStandardView: React.FC<FeedStandardViewProps> = ({
         onClose={() => setIsAccountModalOpen(false)}
         currentAccount={currentAccount}
         onApplyToken={handleApplyAccountToken}
+      />
+
+      <ShareIntakeOverlay
+        intake={shareIntake}
+        streams={shareStreams}
+        allFeeds={allFeeds}
+        isMovingNote={isMovingNote}
+        onDismiss={dismissShareIntake}
+        onConfirmSave={(opts) => {
+          if (shareIntake.status === 'confirming') {
+            void saveShareNow(shareIntake.payload, opts);
+          }
+        }}
+        onRetry={() => {
+          if (shareIntake.status === 'error') {
+            void saveShareNow(shareIntake.payload);
+          }
+        }}
+        onMoveNote={(id, slug, fId) => {
+          void moveSavedNoteToTarget(id, slug, fId);
+        }}
+        onOpenNote={handleOpenNoteById}
+        onOpenSettings={(tab = 'share') => setMobileSettingsTab(tab)}
+      />
+
+      <MobileSettingsSheet
+        isOpen={mobileSettingsTab !== null}
+        initialTab={mobileSettingsTab || 'share'}
+        onClose={() => setMobileSettingsTab(null)}
+        streams={shareStreams}
+        allFeeds={allFeeds}
+        shareConfig={shareConfig}
+        onUpdateShareConfig={updateShareConfig}
+        pendingQueue={sharePendingQueue}
+        onRetryQueue={() => void retryPendingQueue()}
+        onRemoveQueueItem={removeFromPendingQueue}
+        onTestShareUrl={triggerManualShareTest}
+        onNetworkChanged={() => {
+          void refreshAccountInfo();
+          void queryClient.invalidateQueries();
+          refetch();
+        }}
       />
     </div>
   );

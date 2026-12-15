@@ -423,14 +423,14 @@ export const FeedCreateNoteModal: React.FC<FeedCreateNoteModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-fade-in"
+      className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-fade-in"
       style={{ zIndex: 10000 }}
       {...backdropProps}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="w-full max-w-2xl max-h-[92vh] bg-white dark:bg-[#17212b] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 flex flex-col overflow-hidden"
+        className="w-full sm:max-w-2xl max-h-[96dvh] sm:max-h-[92vh] bg-white dark:bg-[#17212b] rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

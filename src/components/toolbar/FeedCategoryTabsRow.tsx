@@ -15,7 +15,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { slugsMatch } from '@lenta/shared';
-import { Plus, Pencil, X, GripVertical } from 'lucide-react';
+import { Plus, Pencil, X, GripVertical, Check } from 'lucide-react';
 import { FeedSourceMode, UnifiedFeedTab } from '../../adapters/feeds/types';
 import { FeedModeOption } from './types';
 import { SymbolIcon } from '../common/SymbolIcon';
@@ -25,8 +25,11 @@ export interface FeedCategoryTabsRowProps {
   activeMode?: FeedModeOption;
   tabs: UnifiedFeedTab[];
   activeFeedSlug?: string;
+  selectedFeedSlugs?: string[];
   isAllSelected: boolean;
   onSelectFeed: (slug?: string) => void;
+  onToggleFeedSlug?: (slug: string) => void;
+  isMultiSelectMode?: boolean;
   totalCount: number;
 
   // Edit Mode Props
@@ -39,14 +42,26 @@ export interface FeedCategoryTabsRowProps {
 interface SortableCategoryTabItemProps {
   tab: UnifiedFeedTab;
   isSelected: boolean;
+  isMultiVisual: boolean;
   isEditMode: boolean;
-  onClick: () => void;
+  onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
   activeTabRef?: React.RefObject<HTMLButtonElement | null>;
+}
+
+function stripDuplicateLeadingEmoji(label: string, emoji?: string | null): string {
+  const cleanLabel = label.trim();
+  const cleanEmoji = (emoji || '').trim();
+  if (!cleanEmoji || !cleanLabel) return cleanLabel;
+  if (cleanLabel.startsWith(cleanEmoji)) {
+    return cleanLabel.slice(cleanEmoji.length).trim() || cleanLabel;
+  }
+  return cleanLabel;
 }
 
 const SortableCategoryTabItem: React.FC<SortableCategoryTabItemProps> = ({
   tab,
   isSelected,
+  isMultiVisual,
   isEditMode,
   onClick,
   activeTabRef,
@@ -82,12 +97,14 @@ const SortableCategoryTabItem: React.FC<SortableCategoryTabItemProps> = ({
     }
   };
 
+  const displayTitle = stripDuplicateLeadingEmoji(tab.shortTitle, tab.emoji);
+
   return (
     <button
       ref={setMergedRef}
       style={style}
-      {...attributes}
-      {...listeners}
+      {...(isEditMode ? attributes : {})}
+      {...(isEditMode ? listeners : {})}
       type="button"
       onClick={onClick}
       title={
@@ -95,7 +112,7 @@ const SortableCategoryTabItem: React.FC<SortableCategoryTabItemProps> = ({
           ? `Редактировать ленту: ${tab.title}`
           : tab.description || tab.title
       }
-      className={`group relative shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors duration-150 select-none ${
+      className={`group relative shrink-0 flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-medium border transition-colors duration-150 select-none ${
         isEditMode
           ? 'cursor-grab active:cursor-grabbing hover:bg-slate-200/60 dark:hover:bg-[#1f2b38]'
           : 'cursor-pointer'
@@ -108,13 +125,24 @@ const SortableCategoryTabItem: React.FC<SortableCategoryTabItemProps> = ({
       {isEditMode && (
         <GripVertical className="w-3 h-3 text-slate-400 dark:text-slate-500 -ml-0.5 opacity-60 group-hover:opacity-100" />
       )}
-      <SymbolIcon icon={tab.emoji} fallback="📁" className="text-xs" />
-      <span>{tab.shortTitle}</span>
+      {!isEditMode && isMultiVisual && (
+        <span
+          className={`w-3.5 h-3.5 rounded flex items-center justify-center border shrink-0 transition-colors ${
+            isSelected
+              ? 'bg-white text-[#2481cc] border-white'
+              : 'border-slate-300 dark:border-white/25 bg-transparent'
+          }`}
+        >
+          {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+        </span>
+      )}
+      <SymbolIcon icon={tab.emoji} fallback="📁" className="text-[11px] sm:text-xs" />
+      <span>{displayTitle}</span>
 
       {tab.badgeLabel ? (
         <span
           title={tab.badgeLabel}
-          className={`text-[9px] font-semibold px-1.5 py-0.2 rounded-full border leading-tight font-mono ${
+          className={`text-[9px] font-semibold px-1 py-0 rounded-full border leading-tight font-mono ${
             isSelected
               ? 'bg-orange-500 text-white border-orange-400'
               : 'bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/30'
@@ -125,7 +153,7 @@ const SortableCategoryTabItem: React.FC<SortableCategoryTabItemProps> = ({
       ) : tab.isHot ? (
         <span
           title="Ежедневная синхронизация (горячая лента)"
-          className={`text-[9px] font-semibold px-1.5 py-0.2 rounded-full border leading-tight ${
+          className={`text-[9px] font-semibold px-1 py-0 rounded-full border leading-tight ${
             isSelected
               ? 'bg-orange-500 text-white border-orange-400'
               : 'bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/30'
@@ -137,7 +165,7 @@ const SortableCategoryTabItem: React.FC<SortableCategoryTabItemProps> = ({
 
       {/* Note Count Badge */}
       <span
-        className={`font-mono text-[10px] px-1.5 py-0.2 rounded-full leading-tight font-medium ${
+        className={`font-mono text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0 rounded-full leading-tight font-medium ${
           isSelected
             ? 'bg-white/20 text-white'
             : 'bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-400'
@@ -164,14 +192,22 @@ export const FeedCategoryTabsRow: React.FC<FeedCategoryTabsRowProps> = ({
   activeMode,
   tabs,
   activeFeedSlug,
+  selectedFeedSlugs = [],
   isAllSelected,
   onSelectFeed,
+  onToggleFeedSlug,
+  isMultiSelectMode = false,
   totalCount,
   isEditMode = false,
   onEditFeed,
   onAddFeed,
   onReorderTabs,
 }) => {
+  const effectiveSelectedSlugs = React.useMemo(() => {
+    if (selectedFeedSlugs.length > 0) return selectedFeedSlugs;
+    return activeFeedSlug ? [activeFeedSlug] : [];
+  }, [selectedFeedSlugs, activeFeedSlug]);
+  const isMultiVisual = isMultiSelectMode || effectiveSelectedSlugs.length > 1;
   const isAll = streamSource === 'all';
   const isPrivateFeeds = streamSource === 'private_feeds';
   const isItDev = streamSource === 'it_dev' || streamSource === 'spark' || streamSource === 'dev';
@@ -183,22 +219,24 @@ export const FeedCategoryTabsRow: React.FC<FeedCategoryTabsRowProps> = ({
   const isTagSandbox = tagsFilter && tagsFilter.length > 0;
 
   const allLabel = isAll
-    ? 'Все публикации'
+    ? 'Все'
     : isPrivateFeeds
     ? 'Все приватные'
-    : isTagSandbox
-    ? `Все (${tagsFilter.map((t) => `#${t}`).join(' ')})`
     : isItDev
-    ? 'Все IT потоки'
+    ? 'Все IT'
     : isSeasons
-    ? 'Все хроники Seasons'
+    ? 'Все Seasons'
     : isEntertainment
     ? 'Все релизы'
     : isHolidays
     ? 'Все праздники'
     : activeMode?.label
-    ? `Все ${activeMode.label}`
+    ? `Все · ${stripDuplicateLeadingEmoji(activeMode.label, activeMode.emoji)}`
     : 'Все каналы';
+
+  const allTitleTooltip = isTagSandbox
+    ? `${allLabel} (${tagsFilter.map((t) => `#${t}`).join(' ')})`
+    : allLabel;
 
   const allEmoji = isTagSandbox
     ? activeMode?.emoji || '📥'
@@ -297,23 +335,24 @@ export const FeedCategoryTabsRow: React.FC<FeedCategoryTabsRowProps> = ({
   }, [activeFeedSlug]);
 
   return (
-    <div className="space-y-1.5 w-full">
+    <div className="space-y-1 w-full">
       {/* Thematic Tabs Row */}
-      <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto overflow-y-hidden pt-2.5 pb-1.5 px-1 no-scrollbar touch-scroll -mt-1">
+      <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto overflow-y-hidden py-0.5 sm:pt-1.5 sm:pb-1 px-0 sm:px-1 no-scrollbar touch-scroll">
         {/* All Channels Option */}
         <button
           type="button"
+          title={allTitleTooltip}
           onClick={() => onSelectFeed(undefined)}
-          className={`relative group shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors duration-150 select-none ${
+          className={`relative group shrink-0 flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-medium border transition-colors duration-150 select-none ${
             isAllSelected
               ? 'bg-[#2481cc] text-white border-[#2481cc] shadow-xs font-medium'
               : 'bg-white/90 dark:bg-[#18222d]/90 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-white/10 hover:border-[#2481cc]/40 dark:hover:border-white/25 hover:bg-slate-50 dark:hover:bg-[#1f2b38]'
           }`}
         >
-          <SymbolIcon icon={allEmoji} fallback="📡" className="text-xs" />
+          <SymbolIcon icon={allEmoji} fallback="📡" className="text-[11px] sm:text-xs" />
           <span>{allLabel}</span>
           <span
-            className={`font-mono text-[10px] px-1.5 py-0.2 rounded-full leading-tight font-medium ${
+            className={`font-mono text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0 rounded-full leading-tight font-medium ${
               isAllSelected
                 ? 'bg-white/20 text-white'
                 : 'bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-400'
@@ -333,26 +372,32 @@ export const FeedCategoryTabsRow: React.FC<FeedCategoryTabsRowProps> = ({
         >
           <SortableContext items={itemIds} strategy={horizontalListSortingStrategy}>
             {tabs.map((tab) => {
-              const isSelected =
-                activeFeedSlug === tab.slug ||
-                slugsMatch(activeFeedSlug, tab.slug) ||
-                (tab.slug === 'spark-changelogsfeed' && (activeFeedSlug === 'changelogs' || activeFeedSlug === 'changelog')) ||
-                (tab.slug === 'spark-notebooklmai' && (activeFeedSlug === 'notebooklm' || activeFeedSlug === 'notebooklmai')) ||
+              const matchesSlugItem = (target: string) =>
+                target === tab.slug ||
+                slugsMatch(target, tab.slug) ||
+                (tab.slug === 'spark-changelogsfeed' && (target === 'changelogs' || target === 'changelog')) ||
+                (tab.slug === 'spark-notebooklmai' && (target === 'notebooklm' || target === 'notebooklmai')) ||
                 Boolean(
                   tab.subtopics &&
                     tab.subtopics.some(
                       (s) =>
-                        s.slug === activeFeedSlug ||
-                        slugsMatch(s.slug, activeFeedSlug) ||
-                        s.subfolder === activeFeedSlug ||
-                        (s.subfolder && activeFeedSlug?.endsWith(`-${s.subfolder}`))
+                        s.slug === target ||
+                        slugsMatch(s.slug, target) ||
+                        s.subfolder === target ||
+                        (s.subfolder && target.endsWith(`-${s.subfolder}`))
                     )
                 );
+              const isSelected = effectiveSelectedSlugs.some(matchesSlugItem);
 
-              const handleClick = () => {
+              const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
                 if (isDraggingRef.current) return;
                 if (isEditMode && onEditFeed) {
                   onEditFeed(tab);
+                } else if (
+                  onToggleFeedSlug &&
+                  (isMultiSelectMode || e.ctrlKey || e.metaKey || e.shiftKey)
+                ) {
+                  onToggleFeedSlug(tab.slug);
                 } else {
                   onSelectFeed(tab.slug);
                 }
@@ -363,9 +408,10 @@ export const FeedCategoryTabsRow: React.FC<FeedCategoryTabsRowProps> = ({
                   key={tab.id || tab.slug}
                   tab={tab}
                   isSelected={isSelected}
+                  isMultiVisual={isMultiVisual}
                   isEditMode={isEditMode}
                   onClick={handleClick}
-                  activeTabRef={isSelected ? activeTabRef : undefined}
+                  activeTabRef={isSelected && effectiveSelectedSlugs.length === 1 ? activeTabRef : undefined}
                 />
               );
             })}
@@ -389,15 +435,15 @@ export const FeedCategoryTabsRow: React.FC<FeedCategoryTabsRowProps> = ({
           <button
             type="button"
             onClick={onAddFeed}
-            className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
+            className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
               isEditMode
                 ? 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-dashed border-amber-500/40 hover:border-amber-500'
                 : 'bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 border border-dashed border-slate-300 dark:border-white/20 hover:border-[#2481cc] hover:text-[#2481cc] dark:hover:text-[#64b5f6]'
             }`}
             title="Создать новую ленту / фид"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Фид лента</span>
+            <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+            <span>Фид</span>
           </button>
         )}
       </div>

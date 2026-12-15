@@ -39,6 +39,16 @@ interface SortableStreamTabItemProps {
   onClick: () => void;
 }
 
+function stripDuplicateLeadingEmoji(label: string, emoji?: string | null): string {
+  const cleanLabel = label.trim();
+  const cleanEmoji = (emoji || '').trim();
+  if (!cleanEmoji || !cleanLabel) return cleanLabel;
+  if (cleanLabel.startsWith(cleanEmoji)) {
+    return cleanLabel.slice(cleanEmoji.length).trim() || cleanLabel;
+  }
+  return cleanLabel;
+}
+
 const SortableStreamTabItem: React.FC<SortableStreamTabItemProps> = ({
   mode,
   isActive,
@@ -68,21 +78,23 @@ const SortableStreamTabItem: React.FC<SortableStreamTabItemProps> = ({
     opacity: isDragging ? 0.85 : 1,
   };
 
+  const displayLabel = stripDuplicateLeadingEmoji(mode.label, mode.emoji);
+
   return (
     <button
       ref={setNodeRef}
       style={style}
-      {...attributes}
-      {...listeners}
+      {...(isEditMode ? attributes : {})}
+      {...(isEditMode ? listeners : {})}
       type="button"
       onClick={onClick}
-      className={`group relative px-3 py-1.5 rounded-lg transition-colors duration-150 flex items-center gap-1.5 font-medium whitespace-nowrap shrink-0 select-none ${
+      className={`group relative px-2 py-1 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg transition-colors duration-150 flex items-center gap-1 font-medium whitespace-nowrap shrink-0 select-none ${
         isEditMode
           ? 'cursor-grab active:cursor-grabbing hover:bg-slate-200/60 dark:hover:bg-[#1f2b38]'
           : 'cursor-pointer'
       } ${
         isActive
-          ? 'bg-white dark:bg-[#243343] text-[#2481cc] dark:text-white shadow-xs font-medium'
+          ? 'bg-white dark:bg-[#243343] text-[#2481cc] dark:text-white shadow-xs font-semibold'
           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
       } ${isDragging ? 'ring-2 ring-[#2481cc] shadow-md bg-white dark:bg-[#243343]' : ''}`}
       title={
@@ -94,8 +106,8 @@ const SortableStreamTabItem: React.FC<SortableStreamTabItemProps> = ({
       {isEditMode && (
         <GripVertical className="w-3 h-3 text-slate-400 dark:text-slate-500 -ml-0.5 opacity-60 group-hover:opacity-100" />
       )}
-      <SymbolIcon icon={mode.emoji} fallback="📁" className="text-xs" />
-      <span>{mode.label}</span>
+      <SymbolIcon icon={mode.emoji} fallback="📡" className="text-[11px] sm:text-xs" />
+      <span>{displayLabel}</span>
 
       {/* Stream Privacy Badge: Public Stream vs Private Stream */}
       <StreamPrivacyBadge privacy={resolveStreamPrivacy(mode)} size="xs" />
@@ -168,7 +180,7 @@ export const FeedStreamSourceRow: React.FC<FeedStreamSourceRowProps> = ({
   const itemIds = React.useMemo(() => sourceModes.map((m) => m.id), [sourceModes]);
 
   return (
-    <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto overflow-y-hidden no-scrollbar touch-scroll pt-2 pb-1.5 px-1 -mt-1">
+    <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto overflow-y-hidden no-scrollbar touch-scroll py-0.5 sm:pt-1.5 sm:pb-1 px-0 sm:px-1">
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
@@ -177,7 +189,7 @@ export const FeedStreamSourceRow: React.FC<FeedStreamSourceRowProps> = ({
         onDragCancel={handleDragCancel}
       >
         <SortableContext items={itemIds} strategy={horizontalListSortingStrategy}>
-          <div className="inline-flex items-center p-0.5 rounded-xl border border-slate-200/60 dark:border-white/5 bg-slate-100/90 dark:bg-[#131b24] text-[11px] sm:text-xs font-medium">
+          <div className="inline-flex items-center p-0.5 rounded-lg sm:rounded-xl border border-slate-200/60 dark:border-white/5 bg-slate-100/90 dark:bg-[#131b24] text-[11px] sm:text-xs font-medium">
             {sourceModes.map((mode) => {
               const isActive = streamSource === mode.id;
 

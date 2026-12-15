@@ -29,6 +29,7 @@ interface UseFeedSourceTabsOptions {
   streamSource: FeedSourceMode;
   setStreamSource: (source: FeedSourceMode) => void;
   selectedFeedSlug?: string;
+  selectedFeedSlugs?: string[];
   setSelectedFeedSlug: (slug?: string) => void;
   isPublicMode: boolean;
   appMode: FeedAppRuntimeMode;
@@ -43,6 +44,7 @@ export function useFeedSourceTabs({
   streamSource,
   setStreamSource,
   selectedFeedSlug,
+  selectedFeedSlugs,
   setSelectedFeedSlug,
   isPublicMode,
   appMode,
@@ -670,21 +672,31 @@ export function useFeedSourceTabs({
       return false;
     });
 
-    // If selectedFeedSlug matches a known DB feed that is not yet in rawTabs for this adapter,
-    // inject it so the newly created or directly navigated feed tab is instantly visible and selectable
-    if (selectedFeedSlug && !filtered.some((t) => matchesTabOrSubtopic(t, selectedFeedSlug))) {
-      const dbFeed = allFeeds.find((f) => f.slug === selectedFeedSlug || f.id === selectedFeedSlug || slugsMatch(f.slug, selectedFeedSlug));
-      if (dbFeed) {
-        filtered.push({
-          id: dbFeed.id,
-          slug: dbFeed.slug,
-          title: dbFeed.title,
-          shortTitle: dbFeed.title.length > 18 ? `${dbFeed.title.slice(0, 18)}...` : dbFeed.title,
-          emoji: dbFeed.icon || '📁',
-          accentColor: dbFeed.color || '#2481cc',
-          count: dbFeed._count?.notes || 0,
-          category: dbFeed.category || 'Общее',
-        });
+    // If selectedFeedSlug(s) match known DB feeds not yet in rawTabs for this adapter,
+    // inject them so directly navigated or preset-selected channels stay visible and toggleable
+    const activeSlugsToEnsure =
+      Array.isArray(selectedFeedSlugs) && selectedFeedSlugs.length > 0
+        ? selectedFeedSlugs
+        : selectedFeedSlug
+        ? [selectedFeedSlug]
+        : [];
+    for (const targetSlug of activeSlugsToEnsure) {
+      if (!filtered.some((t) => matchesTabOrSubtopic(t, targetSlug))) {
+        const dbFeed = allFeeds.find(
+          (f) => f.slug === targetSlug || f.id === targetSlug || slugsMatch(f.slug, targetSlug)
+        );
+        if (dbFeed) {
+          filtered.push({
+            id: dbFeed.id,
+            slug: dbFeed.slug,
+            title: dbFeed.title,
+            shortTitle: dbFeed.title.length > 18 ? `${dbFeed.title.slice(0, 18)}...` : dbFeed.title,
+            emoji: dbFeed.icon || '📁',
+            accentColor: dbFeed.color || '#2481cc',
+            count: dbFeed._count?.notes || 0,
+            category: dbFeed.category || 'Общее',
+          });
+        }
       }
     }
 
@@ -727,17 +739,18 @@ export function useFeedSourceTabs({
     }
 
     return filtered;
-  }, [activeAdapter, allFeeds, notes, selectedFeedSlug, isEditMode, dbStreams, streamSource, customTabOrders]);
+  }, [activeAdapter, allFeeds, notes, selectedFeedSlug, selectedFeedSlugs, isEditMode, dbStreams, streamSource, customTabOrders]);
 
-  // Reset selectedFeedSlug if the selected tab becomes empty/unavailable
+  // Reset selectedFeedSlug if the selected tab becomes empty/unavailable (skip when multi-feed preset is active)
   useEffect(() => {
     if (streamSource === 'watchers' || streamSource === 'telegram') return;
+    if (Array.isArray(selectedFeedSlugs) && selectedFeedSlugs.length > 1) return;
     if (!selectedFeedSlug || isLoading || activeTabs.length === 0) return;
     const stillExists = activeTabs.some((t) => matchesTabOrSubtopic(t, selectedFeedSlug));
     if (!stillExists) {
       setSelectedFeedSlug(undefined);
     }
-  }, [activeTabs, selectedFeedSlug, isLoading, setSelectedFeedSlug]);
+  }, [activeTabs, selectedFeedSlug, selectedFeedSlugs, isLoading, setSelectedFeedSlug, streamSource]);
 
   // Active tab object for sidebar detail
   const activeTabObj: UnifiedFeedTab | null = useMemo(() => {

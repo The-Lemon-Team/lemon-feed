@@ -20,6 +20,8 @@ const COMPAT_EMOJI_MAP: Record<string, string> = {
   '🪙': '💎',
 };
 
+const CORRUPTED_ICON_RE = /^[\?\uFFFD\s]+$/;
+
 export const SymbolIcon: React.FC<SymbolIconProps> = ({
   icon,
   className = '',
@@ -28,8 +30,9 @@ export const SymbolIcon: React.FC<SymbolIconProps> = ({
   title,
   style,
 }) => {
-  const trimmed = (icon || fallback || '').trim();
-  const raw = COMPAT_EMOJI_MAP[trimmed] || trimmed;
+  const candidate = (icon || '').trim();
+  const safeIcon = !candidate || CORRUPTED_ICON_RE.test(candidate) ? (fallback || '').trim() : candidate;
+  const raw = COMPAT_EMOJI_MAP[safeIcon] || safeIcon;
   if (!raw) return null;
 
   const combinedStyle: React.CSSProperties = {

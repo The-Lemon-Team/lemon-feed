@@ -34,4 +34,16 @@ describe('feedRouteMappings - General and All Feed Normalization', () => {
     expect(parsedAll.streamSource).toBe('all');
     expect(parsedAll.selectedFeedSlug).toBeUndefined();
   });
+
+  it('encodes and parses multi-feed preset URLs (?feeds=...)', () => {
+    const url = getPathForFeedSource('all', {
+      feedSlugs: ['spark-ai', 'spark-habr'],
+    });
+    expect(url).toBe('/all?feeds=ai%2Chabr');
+
+    const parsed = parseFeedRouteString('/all?feeds=ai,habr');
+    expect(parsed.streamSource).toBe('all');
+    expect(parsed.selectedFeedSlug).toBeUndefined();
+    expect(parsed.selectedFeedSlugs).toEqual(['spark-ai', 'spark-habr']);
+  });
 });

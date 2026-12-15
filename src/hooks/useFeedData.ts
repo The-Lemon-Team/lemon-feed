@@ -13,6 +13,7 @@ export interface UseFeedDataOptions {
   notesPrivacy?: 'all' | 'public' | 'private';
   streamSource?: string;
   selectedFeedSlug?: string;
+  selectedFeedSlugs?: string[];
   search?: string;
   startDateFrom?: string;
   startDateTo?: string;
@@ -23,13 +24,28 @@ export function useFeedData(options: FeedAppRuntimeMode | UseFeedDataOptions) {
   const notesPrivacy = typeof options === 'object' ? options.notesPrivacy : undefined;
   const streamSource = typeof options === 'object' ? options.streamSource : undefined;
   const selectedFeedSlug = typeof options === 'object' ? options.selectedFeedSlug : undefined;
+  const selectedFeedSlugs = typeof options === 'object' ? options.selectedFeedSlugs : undefined;
   const search = typeof options === 'object' ? options.search : undefined;
   const startDateFrom = typeof options === 'object' ? options.startDateFrom : undefined;
   const startDateTo = typeof options === 'object' ? options.startDateTo : undefined;
 
+  const effectiveSlugs = useMemo(() => {
+    if (Array.isArray(selectedFeedSlugs) && selectedFeedSlugs.length > 0) {
+      return selectedFeedSlugs;
+    }
+    return selectedFeedSlug ? [selectedFeedSlug] : [];
+  }, [selectedFeedSlugs, selectedFeedSlug]);
+
+  const realServerSlugs = useMemo(
+    () => effectiveSlugs.filter((s) => s && !s.startsWith(VIRTUAL_TAG_SLUG_PREFIX)),
+    [effectiveSlugs]
+  );
+
   const serverFeedSlug =
-    selectedFeedSlug && !selectedFeedSlug.startsWith(VIRTUAL_TAG_SLUG_PREFIX)
-      ? selectedFeedSlug
+    realServerSlugs.length === 1 && effectiveSlugs.length === 1 ? realServerSlugs[0] : undefined;
+  const serverFeedSlugsParam =
+    realServerSlugs.length > 1 && realServerSlugs.length === effectiveSlugs.length
+      ? realServerSlugs.join(',')
       : undefined;
 
   const notesQueryParams = useMemo(
@@ -47,12 +63,22 @@ export function useFeedData(options: FeedAppRuntimeMode | UseFeedDataOptions) {
       // returns zero notes, which empties the tab list and kicks the user out of the chip.
       // They are narrowed client-side by the stream adapter instead.
       feedSlug: serverFeedSlug,
+      feedSlugs: serverFeedSlugsParam,
       selectedFeedSlug: serverFeedSlug,
       search: search && search.trim() ? search.trim() : undefined,
       startDateFrom,
       startDateTo,
     }),
-    [appMode, notesPrivacy, streamSource, serverFeedSlug, search, startDateFrom, startDateTo]
+    [
+      appMode,
+      notesPrivacy,
+      streamSource,
+      serverFeedSlug,
+      serverFeedSlugsParam,
+      search,
+      startDateFrom,
+      startDateTo,
+    ]
   );
 
   const {

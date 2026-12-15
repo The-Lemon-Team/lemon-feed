@@ -179,8 +179,8 @@ export function CoreFeedDetailModal<TEntry extends FeedEntry<any> = FeedEntry>({
         {!canGoBack && slots?.renderBreadcrumb?.(activeEntry)}
 
         {/* Modal Header */}
-        <div className="flex items-center justify-between p-3.5 sm:p-4 border-b border-slate-100 dark:border-white/[0.08] shrink-0 gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center justify-between p-3 sm:p-4 border-b border-slate-100 dark:border-white/[0.08] shrink-0 gap-2 min-w-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             {canGoBack && (
               <button
                 type="button"
@@ -214,9 +214,10 @@ export function CoreFeedDetailModal<TEntry extends FeedEntry<any> = FeedEntry>({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 max-w-[52%]">
             <span
-              className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${activeEntry.category.colorClass}`}
+              title={activeEntry.category.label}
+              className={`text-[10px] font-medium px-2 py-0.5 rounded-full border truncate max-w-[125px] sm:max-w-[220px] ${activeEntry.category.colorClass}`}
             >
               {activeEntry.category.emoji} {activeEntry.category.label}
             </span>

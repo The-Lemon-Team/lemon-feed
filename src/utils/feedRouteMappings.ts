@@ -5,6 +5,7 @@ export type FeedLayoutMode = 'split' | 'stream';
 export interface FeedRouteState {
   streamSource: FeedSourceMode;
   selectedFeedSlug?: string;
+  selectedFeedSlugs?: string[];
   subtopicSlug?: string;
   noteId?: string;
   layoutMode: FeedLayoutMode;
@@ -14,6 +15,7 @@ export interface FeedRouteState {
 
 export interface BuildFeedPathOptions {
   feedSlug?: string;
+  feedSlugs?: string[];
   subtopic?: string;
   noteId?: string;
   layoutMode?: FeedLayoutMode;
@@ -193,8 +195,23 @@ export function getPathForFeedSource(
     SOURCE_TO_PATH[source] ||
     (source && source !== 'all' ? `/${encodeURIComponent(source.replace(/_/g, '-'))}` : '/all');
 
-  let feedSlug = opts.feedSlug;
-  let subtopic = opts.subtopic;
+  const normalizedMultiSlugs = Array.isArray(opts.feedSlugs)
+    ? Array.from(
+        new Set(
+          opts.feedSlugs
+            .map((s) => (typeof s === 'string' ? s.trim() : ''))
+            .filter((s) => s && s !== 'all' && s !== 'general')
+        )
+      )
+    : [];
+
+  let feedSlug =
+    normalizedMultiSlugs.length === 1
+      ? normalizedMultiSlugs[0]
+      : normalizedMultiSlugs.length > 1
+      ? undefined
+      : opts.feedSlug;
+  let subtopic = normalizedMultiSlugs.length > 1 ? undefined : opts.subtopic;
   if (feedSlug) {
     const decomp = decomposeFeedSlug(feedSlug);
     if (decomp.feedSlug) {
@@ -225,6 +242,12 @@ export function getPathForFeedSource(
   const fullPath = pathSegments.join('/').replace(/\/+/g, '/');
 
   const params = new URLSearchParams();
+  if (normalizedMultiSlugs.length > 1) {
+    const encodedMulti = normalizedMultiSlugs.map((slug) =>
+      source === 'watchers' ? slug : FEED_SLUG_TO_ALIAS[slug] || slug
+    );
+    params.set('feeds', encodedMulti.join(','));
+  }
   if (opts.noteId) {
     params.set('note', opts.noteId);
   }
@@ -273,6 +296,18 @@ export function parseFeedRouteString(rawRoute: string): FeedRouteState {
   const isEmbed = params.get('embed') === 'true';
   const modeParam = params.get('mode') || params.get('stream') || params.get('streamSource');
   const feedParam = params.get('feed') || params.get('feedSlug');
+  const feedsParam = params.get('feeds') || params.get('feedSlugs');
+  const parsedMultiFeeds = feedsParam
+    ? Array.from(
+        new Set(
+          feedsParam
+            .split(',')
+            .map((raw) => raw.trim())
+            .filter((raw) => raw && raw !== 'all' && raw !== 'general')
+            .map((raw) => ALIAS_TO_FEED_SLUG[raw] || raw)
+        )
+      )
+    : [];
 
   const segments = pathPart.split('/').filter(Boolean);
   const primarySegment = segments[0] || 'all';
@@ -318,8 +353,19 @@ export function parseFeedRouteString(rawRoute: string): FeedRouteState {
             }
             return {
               streamSource: matchedCustom.id as FeedSourceMode,
-              selectedFeedSlug: customFeedSlug,
-              subtopicSlug: customSubtopicSlug,
+              selectedFeedSlug:
+                parsedMultiFeeds.length > 1
+                  ? undefined
+                  : parsedMultiFeeds.length === 1
+                  ? parsedMultiFeeds[0]
+                  : customFeedSlug,
+              selectedFeedSlugs:
+                parsedMultiFeeds.length > 0
+                  ? parsedMultiFeeds
+                  : customFeedSlug
+                  ? [customFeedSlug]
+                  : [],
+              subtopicSlug: parsedMultiFeeds.length > 1 ? undefined : customSubtopicSlug,
               noteId,
               layoutMode: layoutParam === 'stream' ? 'stream' : 'split',
               isEmbed,
@@ -385,10 +431,24 @@ export function parseFeedRouteString(rawRoute: string): FeedRouteState {
     }
   }
 
+  const resolvedSelectedFeedSlug =
+    parsedMultiFeeds.length > 1
+      ? undefined
+      : parsedMultiFeeds.length === 1
+      ? parsedMultiFeeds[0]
+      : selectedFeedSlug;
+  const resolvedSelectedFeedSlugs =
+    parsedMultiFeeds.length > 0
+      ? parsedMultiFeeds
+      : resolvedSelectedFeedSlug
+      ? [resolvedSelectedFeedSlug]
+      : [];
+
   return {
     streamSource,
-    selectedFeedSlug,
-    subtopicSlug,
+    selectedFeedSlug: resolvedSelectedFeedSlug,
+    selectedFeedSlugs: resolvedSelectedFeedSlugs,
+    subtopicSlug: parsedMultiFeeds.length > 1 ? undefined : subtopicSlug,
     noteId,
     layoutMode: layoutParam === 'stream' ? 'stream' : 'split',
     isEmbed,

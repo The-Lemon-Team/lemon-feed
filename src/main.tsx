@@ -6,6 +6,8 @@ import { WorkspaceProvider } from './context/WorkspaceContext';
 import { isWatchersEnvironment } from './utils/appMode';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ru';
+import '@lemon/mobile-shell/styles/mobile-base.css';
+import { isCapacitorNative } from '@lemon/mobile-shell';
 import './index.css';
 
 dayjs.locale('ru');
@@ -36,8 +38,8 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   </React.StrictMode>
 );
 
-// Register PWA Service Worker only in production; in dev mode, unregister and clear stale caches
-if ('serviceWorker' in navigator) {
+// Register PWA Service Worker only in production web (skip inside Capacitor native shell)
+if ('serviceWorker' in navigator && !isCapacitorNative()) {
   if (import.meta.env.PROD && window.location.protocol.startsWith('http')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/sw.js').catch((err) => {

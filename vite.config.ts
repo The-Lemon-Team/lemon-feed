@@ -71,15 +71,24 @@ export default defineConfig(async ({ mode }) => {
   const env = { ...(process.env as Record<string, string>), ...fileEnv, ...rawFileEnv };
   const isPublicMode = mode === 'public' || env.VITE_FEED_APP_MODE === 'public';
   const isWatchersMode = mode === 'watchers' || env.VITE_FEED_ENV === 'watchers';
-  const defaultPort = isWatchersMode ? 5182 : isPublicMode ? 5181 : 5180;
+  const isMobileMode = mode === 'mobile' || env.VITE_MOBILE_APP === 'true';
+  const defaultPort = isMobileMode ? 5184 : isWatchersMode ? 5182 : isPublicMode ? 5181 : 5180;
   const port = Number(env.VITE_PORT || env.PORT || defaultPort);
-  const outDir = isWatchersMode ? 'dist-watchers' : isPublicMode ? 'dist-public' : 'dist';
+  const outDir = isMobileMode
+    ? 'dist-mobile'
+    : isWatchersMode
+    ? 'dist-watchers'
+    : isPublicMode
+    ? 'dist-public'
+    : 'dist';
   const watchersTarget = await resolveWatchersProxyTarget(env);
   const backendTarget = rawFileEnv.VITE_API_URL || env.VITE_API_URL || 'http://localhost:3002';
   return {
+  base: isMobileMode ? './' : '/',
   envDir,
   define: {
     'import.meta.env.VITE_API_URL': JSON.stringify(backendTarget),
+    'import.meta.env.VITE_MOBILE_APP': JSON.stringify(isMobileMode ? 'true' : ''),
   },
   plugins: [react()],
   resolve: {

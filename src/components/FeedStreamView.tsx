@@ -105,7 +105,7 @@ export const FeedStreamView: React.FC<FeedStreamViewProps> = ({
 
   return (
     <section
-      className={`w-full space-y-3.5 min-w-0 transition-all duration-150 ${
+      className={`w-full space-y-0 sm:space-y-3.5 min-w-0 transition-all duration-150 ${
         isStreamOnly
           ? 'max-w-3xl mx-auto'
           : 'flex-1 max-w-2xl md:mx-0 mx-auto'
