@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $appDir = Split-Path -Parent $PSScriptRoot
-$sharedScript = Resolve-Path (Join-Path $appDir '..\..\..\lemon-universal\packages\mobile-shell\scripts\build-capacitor-apk.ps1')
+$sharedScript = Resolve-Path (Join-Path $appDir '..\..\..\lemon-mobile-shell\scripts\build-capacitor-apk.ps1')
 
 $params = @{
   AppDir       = $appDir
